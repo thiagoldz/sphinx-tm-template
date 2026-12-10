@@ -25,8 +25,10 @@ colorama==0.4.6
 docutils==0.22.4
     # via
     #   myst-parser
+    #   pybtex-docutils
     #   pydata-sphinx-theme
     #   sphinx
+    #   sphinxcontrib-bibtex
 h11==0.16.0
     # via uvicorn
 idna==3.21
@@ -40,6 +42,8 @@ jinja2==3.1.6
     #   myst-parser
     #   pydata-sphinx-theme
     #   sphinx
+latexcodec==3.0.1
+    # via pybtex
 linkify-it-py==2.2.0
     # via myst-parser
 markdown-it-py==4.3.0
@@ -56,6 +60,12 @@ myst-parser==5.2.0
     # via -r requirements.in
 packaging==26.4
     # via sphinx
+pybtex==0.26.1
+    # via
+    #   pybtex-docutils
+    #   sphinxcontrib-bibtex
+pybtex-docutils==1.0.3
+    # via sphinxcontrib-bibtex
 pydata-sphinx-theme==0.20.0
     # via sphinx-book-theme
 pygments==2.21.0
@@ -64,7 +74,9 @@ pygments==2.21.0
     #   pydata-sphinx-theme
     #   sphinx
 pyyaml==6.0.4
-    # via myst-parser
+    # via
+    #   myst-parser
+    #   pybtex
 requests==2.34.2
     # via
     #   pydata-sphinx-theme
@@ -84,6 +96,7 @@ sphinx==9.1.1
     #   sphinx-book-theme
     #   sphinx-copybutton
     #   sphinx-design
+    #   sphinxcontrib-bibtex
 sphinx-autobuild==2025.8.25
     # via -r requirements.in
 sphinx-book-theme==1.4.0
@@ -94,6 +107,8 @@ sphinx-design==0.8.0
     # via -r requirements.in
 sphinxcontrib-applehelp==2.0.0
     # via sphinx
+sphinxcontrib-bibtex==2.7.0
+    # via -r requirements.in
 sphinxcontrib-devhelp==2.0.0
     # via sphinx
 sphinxcontrib-htmlhelp==2.1.0

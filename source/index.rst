@@ -14,6 +14,7 @@ Titre du travail de maturité
     chapitre-01.md
     chapitre-02.md
     todo.rst
+    bibliographie.md
 
 ..  toctree::
     :maxdepth: 2
