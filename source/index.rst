@@ -11,16 +11,13 @@ Titre du travail de maturité
     :caption: Table des matières
 
     introduction.md
-    chapitre-01.md
-    chapitre-02.md
-    todo.rst
+    motivation.md
+    architecture.md
+    choix.md
+    outils.md
+    usage-ia.md
+    conclusion.md
     bibliographie.md
-
-..  toctree::
-    :maxdepth: 2
-    :caption: Tutoriel Sphinx
-
-    tutoriel-sphinx/index.rst
 
 
 
