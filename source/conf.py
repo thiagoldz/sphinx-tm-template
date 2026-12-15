@@ -111,6 +111,13 @@ latex_elements = {
 %\setlength{\cftsecnumwidth}{1.25cm}
 \newcommand{\seminarytitle}{<<seminary_title>>}
 \newcommand{\customizeinfos}{<<customize_infos>>}
+% Liens des citations (sphinxcontrib-bibtex) : en français, babel rend le « : »
+% actif, le nom du lien ne correspond plus à celui de la bibliographie et le
+% lien renvoie à la page 1. \detokenize garde le nom tel quel.
+\AtBeginDocument{%
+  \let\tmhyperlinkorig\hyperlink
+  \renewcommand{\hyperlink}[1]{\tmhyperlinkorig{\detokenize{#1}}}%
+}
 '''.replace(
   '<<seminary_title>>', tmconfig.seminary_title
 )
