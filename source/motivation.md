@@ -4,41 +4,240 @@
 
 ### La tâche à automatiser
 
-Entrée : ce que l'utilisateur fournit, date d'examen, rendez-vous chez le dentiste, séance de TM, devoirs, etc.
-Le tout sous format texte dans une application type Notion, à définir encore lors de la création selon les outils disponibles.
-Sortie : un ajout, une modification, une suppression sur le calendrier personnel, cela dépend de l'entrée et de la requête de l'utilisateur. De plus, l'agent peut planifier le déroulement de la tâche si c'est un devoir ou une évaluation, il peut consacrer un créneau de séance devoir ou de révision en fonction de l'emploi du temps disponible. Pour éviter une mauvaise suggestion, l'agent demande toujours l'approbation avant une quelconque modification. En cas de conflit, il le signale à l'utilisateur et lui suggère une modification.
-**L'agent a accès au calendrier personnel**
+L'utilisateur donne à l'agent tout ce qui doit entrer dans son agenda : une date d'examen, un rendez-vous chez le dentiste, une séance de TM, des devoirs. Il l'écrit sous la forme d'une note rapide, comme il le ferait pour lui-même. Pour l'instant, il tape cette note dans le terminal, où l'agent lui pose aussi ses questions ; pour la version intermédiaire, une petite fenêtre de discussion branchée sur le même agent est prévue. L'agent a accès à l'agenda personnel de l'utilisateur et à son horaire de cours. Selon la note, il ajoute, modifie ou supprime un événement. En cas de conflit avec un autre événement, il le signale à l'utilisateur et lui propose une modification. Pour éviter une erreur, il demande toujours l'accord de l'utilisateur avant d'écrire dans l'agenda.
 
-**→ Automatiser la mise à jour de l'agenda et la planification des révisions, une tâche que je fais à la main plusieurs fois par semaine.**
+Pour tester l'agent, j'ai écrit une *situation concrète* : la semaine inventée de Noah, un élève de troisième année au collège, du lundi 09.11 au dimanche 15.11.2026. Noah note ses devoirs et ses évaluations sans date précise (« pour vendredi », « demain »), si bien que l'agent doit souvent lui demander de quelle date il parle. Pendant cette semaine, il tape onze notes rapides. Le tableau ci-dessous en montre trois ; plusieurs autres servent d'exemples dans le chapitre {doc}`outils`.
+
+```{list-table} Trois notes de Noah et ce que l'agent en fait
+:header-rows: 1
+:widths: 20 23 37 20
+
+* - Noah écrit
+  - L'agent comprend
+  - Ce qu'il fait, après l'accord de Noah
+  - État
+* - « lundi 24, maths éval » (lundi 09.11)
+  - une évaluation de maths le 24.11, mais le 24.11 est un mardi
+  - il demande s'il s'agit bien du mardi 24, puis crée « Évaluation de maths » le mardi 24.11, pendant le cours de maths (de 8 h 15 à 9 h 50)
+  - testé le 13.12.2026
+* - « devoir de math pour demain » (jeudi 12.11)
+  - un devoir de maths à rendre le vendredi 13.11, d'une durée inconnue
+  - il demande combien de temps il faut, puis propose un créneau libre en fin de journée, par exemple « Devoir de maths » de 16 h à 17 h
+  - après la version intermédiaire
+* - « livre a lire pour vendredi » (jeudi 12.11)
+  - une lecture, mais pour le vendredi 13 ou le vendredi 20 ?
+  - il demande la date (le 20) et le nombre de pages (120), estime la durée (environ 3 h), puis propose un créneau, par exemple le samedi 14.11 de 14 h à 17 h
+  - après la version intermédiaire
+```
+
+Parmi ces trois notes, seule la première a déjà été testée. Pour la version intermédiaire, je me concentre en effet sur la base : ajouter, modifier et supprimer des événements, toujours avec l'accord de l'utilisateur. Les deux autres notes demandent de trouver un créneau libre : c'est la planification, qui viendra ensuite. Pour un devoir ou une évaluation, l'agent réservera alors des créneaux de travail ou de révision en fonction de l'horaire et de l'agenda.
+
+**La tâche à automatiser est donc la mise à jour de l'agenda et la planification du travail et des révisions, que je fais à la main plusieurs fois par semaine.**
 
 ### Pour qui, et le besoin réel
 
-Premièrement moi-même, je dois souvent faire ça : repenser à tous mes plannings, qu'ils soient scolaires ou privés, et c'est souvent pénible de tout bien coordonner.
-En outre, il y a un réel manque d'organisation chez les étudiants causé par la procrastination, que ce soit pour les révisions ou pour les devoirs. L'agent IA résoudrait un problème concret.
-Les entreprises aussi pourraient être intéressées par un agent IA de gestion du temps souverain. 
+Le premier utilisateur, c'est moi. Quand plusieurs choses arrivent en même temps, je dois m'arrêter quelques minutes pour réfléchir et m'organiser : repenser à tous mes plannings, scolaires ou privés, et les coordonner avec mon agenda. Il y a beaucoup de facteurs à prendre en compte, et c'est fatigant. Comme je dois le faire souvent, tout ce temps finit par compter. L'agent doit fortement réduire ce temps.
+
+Je vois le même besoin chez mes camarades. Noter ses devoirs et ses évaluations n'est pas toujours simple : nous avons l'horaire de cours d'un côté et un agenda pour les devoirs de l'autre. Avec l'agent, il suffit de taper une note rapide pour qu'elle soit enregistrée clairement, et tout se trouve au même endroit, modifications comprises.
+
+Plus largement, les études demandent d'être bien organisé : on a souvent plusieurs évaluations et plusieurs échéances en même temps, et le temps n'est pas infini. Or beaucoup d'étudiants ont du mal à se mettre au travail à temps. Dans une enquête menée auprès de 65 950 étudiants de 97 hautes écoles américaines, 72,3 % disent avoir eu des problèmes de procrastination au cours des douze derniers mois. C'est le problème le plus fréquent de l'enquête, à égalité avec le stress, et 45,4 % des étudiants disent que la procrastination a nui à leurs résultats {cite}`shatz2026`. Ces chiffres concernent des étudiants américains et reposent sur leurs propres réponses : ils ne valent pas directement pour des gymnasiens suisses, mais ils montrent que le problème est très répandu.
+
+Le même article rappelle que la procrastination peut être réduite : il existe des techniques pratiques, comme découper les travaux complexes en étapes, que les enseignants peuvent utiliser pour aider leurs étudiants à agir à temps {cite}`shatz2026`. La planification de l'agent, prévue après la version intermédiaire, suit le même principe : répartir à l'avance le travail d'un devoir ou d'une évaluation sur plusieurs créneaux. Mon agent n'est pas une recette miracle, mais une aide : un agenda et une planification bien faits permettent de perdre moins de temps, de garder plus de temps libre et de moins subir le stress des études.
+
+Les entreprises pourraient aussi être intéressées par un agent souverain de gestion du temps. D'abord, une entreprise a besoin d'un planning bien organisé, et le temps passé à l'organiser a un coût : c'est du temps qui n'est consacré ni au travail ni aux services offerts aux clients. Ensuite, la souveraineté y joue un rôle important. Les données d'une entreprise, son agenda compris, sont confidentielles, et la confidentialité entre un prestataire et son client est essentielle dans le monde professionnel. Ces données doivent donc être traitées de manière sûre, par un système souverain, hébergé dans le pays ou par l'entreprise elle-même. Comme on sait où elles sont stockées et quelle loi s'applique, elles sont mieux protégées qu'avec une solution non souveraine.
 
 ### Ce qui existe déjà, et mon angle
 
-Déjà existant mais sur le cloud : Motion {cite}`motion`, Reclaim.ai {cite}`reclaim`.
-**Motion** est un outil tout-en-un (tâches, calendrier, projets) qui planifie et replanifie automatiquement sa journée par IA, tandis que **Reclaim.ai** se greffe sur le compte Google Calendar ou Outlook pour réserver du temps aux tâches et aux habitudes, autour des réunions.
-La distinction avec mon projet :
-1. Personnes ciblées : les étudiants, avec leur horaire scolaire, leurs périodes de cours, leurs devoirs et leurs révisions.
-2. Les données : 
-	- chez eux : des serveurs américains
-	- chez moi : l'agenda sur ma machine, le LLM chez Infomaniak (serveurs en Suisse)
-3. La transparence de l'agent :
-	- chaque changement attend l'accord de l'utilisateur à la place de décider tout seul.
-4. La langue et le prix :
-    - eux : anglais, abonnement (Reclaim.ai a une version gratuite limitée)
-    - moi : français, payé à l'usage (appels à l'API d'Infomaniak)
+Des assistants d'agenda à IA existent déjà, mais ils fonctionnent dans le cloud. **Motion** {cite}`motion` est un outil tout-en-un (tâches, agenda, projets) qui planifie et replanifie automatiquement la journée de l'utilisateur. **Reclaim.ai** {cite}`reclaim` se greffe sur un compte Google Calendar ou Outlook pour réserver du temps aux tâches et aux habitudes, autour des réunions. Le tableau ci-dessous les compare avec mon agent (sites de Motion et de Reclaim.ai consultés le 16.12.2026).
+
+```{list-table} Mon agent comparé à Motion et à Reclaim.ai
+:header-rows: 1
+:stub-columns: 1
+:widths: 13 27 27 33
+
+* - Critère
+  - Motion
+  - Reclaim.ai
+  - Mon agent
+* - Pour qui
+  - les professionnels et les équipes (tâches, projets)
+  - les professionnels, pour le travail et la vie privée
+  - les étudiants (devoirs, évaluations, révisions)
+* - Données
+  - aux États-Unis (Google Cloud)
+  - aux États-Unis (Amazon Web Services)
+  - agenda sur mon Mac ; LLM d'OpenAI aux États-Unis (données fictives) pour l'instant, puis un modèle open source en Suisse
+* - Contrôle
+  - planification automatique, réorganisée plusieurs fois par jour
+  - planification automatique, conflits réglés en un clic
+  - accord de l'utilisateur avant chaque écriture
+* - Langue
+  - site en anglais
+  - site en anglais
+  - français
+* - Prix
+  - abonnement dès 19 $ par mois, essai gratuit
+  - version gratuite limitée, abonnement dès 10 $ par mois
+  - à l'usage : environ 0,001 $ par note avec OpenAI (tests du 13.12.2026)
+```
+
+Dans sa version actuelle, l'agent utilise encore l'API d'OpenAI. J'ai choisi de commencer ainsi parce que c'est la manière la plus simple et la plus courante : le modèle est appelé par Internet avec une clé d'API, et toute l'inférence a lieu sur les serveurs d'OpenAI. De plus, les modèles récents d'OpenAI savent en général appeler des outils (*tool calling*) et répondent assez vite, alors que ce n'est le cas que d'une partie des modèles open source. Je n'ai donc pas besoin de passer du temps à chercher le modèle le plus adapté. Je peux ainsi construire une base solide et consacrer mon temps à l'agent lui-même plutôt qu'à l'infrastructure.
+
+Pendant cette phase, j'applique une règle de mon cahier des charges : n'envoyer à OpenAI que des données fictives. L'agent lit donc un horaire inventé au lieu de mon vrai horaire, et je le teste avec les notes d'une semaine inventée. Quelques-unes de ces notes sont recopiées de mon propre agenda, comme « lundi 24, maths éval », mais elles ne disent rien de ma vie privée. Mes données personnelles ne partent donc pas aux États-Unis.
+
+Après la version intermédiaire, je remplacerai OpenAI par un modèle open source qui tourne en Suisse : ce sera la version souveraine de l'agent. Deux solutions restent possibles : l'API d'Infomaniak ou un petit modèle sur mon Mac. Je les présente dans la section {ref}`progression`.
+
+### La problématique
+
+Tout ce travail cherche à répondre à la question suivante :
+
+> **Un agent de planification avec un LLM souverain peut-il transformer les notes d'un étudiant en événements, puis proposer des créneaux adaptés à son agenda, et à quel point sa justesse, son temps de réponse et son coût sont-ils comparables à ceux d'un LLM fermé ?**
+
+### Critères de réussite
+
+Pour juger l'agent, j'écris la bonne réponse avant chaque test : elle ne dépend pas de mon avis une fois le résultat connu. Chaque scénario de test contient l'état de départ de l'agenda, la note de l'utilisateur, l'état final attendu et les informations que l'agent doit demander avant d'agir. Les onze notes de la semaine de Noah en forment une première partie ; le jeu de tests complet, d'une cinquantaine de scénarios, reste à construire.
+
+Les valeurs à atteindre ne peuvent pas être fixées à l'avance : ni mon professeur ni moi n'avons d'idée réaliste des scores qu'un tel agent peut obtenir. Je fixe donc dès maintenant *ce que je mesure*, et les valeurs plus tard : les premières mesures avec OpenAI serviront de référence, et la version souveraine sera jugée par rapport à elles.
+
+Une règle ne dépend pas du LLM, car le code la garantit : aucune création, modification ou suppression n'a lieu sans l'accord de l'utilisateur. Le programme bloque l'écriture tant que l'utilisateur n'a pas répondu « o » (pour « oui »), quelle que soit la décision du LLM. La détection des conflits, elle, n'est garantie qu'en partie. L'outil qui vérifie les conflits est du code et trouve à coup sûr les chevauchements (voir le chapitre {doc}`outils`), mais c'est le LLM qui décide de l'appeler, parce que son *prompt* le lui demande. On pourrait changer le code pour qu'il lance lui-même cette vérification avant chaque écriture. Il faudrait alors tenir compte des chevauchements qui ne sont pas des conflits : une évaluation de maths, par exemple, a lieu pendant le cours de maths lui-même.
+
+Tout le reste dépend du LLM et se mesure sur le jeu de tests :
+
+```{list-table} Ce que je mesure
+:header-rows: 1
+:widths: 30 70
+
+* - Indicateur
+  - Ce qu'il mesure
+* - Action correcte
+  - l'agent choisit le bon outil (ajouter, modifier, supprimer, consulter)
+* - Détails corrects
+  - la date, l'heure, la durée et le titre de l'événement
+* - Question à bon escient
+  - l'agent pose une question quand une information manque ou est ambiguë
+* - Information inventée
+  - l'agent ajoute quelque chose que l'utilisateur n'a pas dit
+* - Temps de réponse
+  - le temps écoulé entre la note et la proposition de l'agent
+* - Coût
+  - le prix des appels à l'API pour tout le jeu de tests, en francs
+```
+
+Ces mesures serviront à trois comparaisons :
+
+- l'agent face à un système à règles simples, qui ne reconnaît que quelques formulations fixes : l'agent doit faire nettement mieux sur les formulations variées et les dates relatives (« mardi prochain », « dans deux semaines ») ;
+- la version avec OpenAI face à la version souveraine, sur les mêmes scénarios : justesse (les quatre premiers indicateurs), temps de réponse et coût. C'est la comparaison centrale de ce travail, car elle répond à la problématique : ce que la souveraineté coûte, ou ne coûte pas ;
+- si une saisie vocale est ajoutée, la même note écrite puis dite à voix haute, pour mesurer les erreurs de transcription sur les dates, les heures et les noms.
+
+### Souveraineté et risques
+
+Dans mon projet, la souveraineté repose sur deux choix : tout ce qui peut tourner sur mon Mac y reste, et le LLM tournera en Suisse, chez Infomaniak ou sur mon Mac lui-même. Le tableau ci-dessous montre où tourne chaque partie de l'agent et ce qu'elle envoie au LLM.
+
+```{list-table} Où tourne chaque partie de l'agent
+:header-rows: 1
+:widths: 24 40 36
+
+* - Partie
+  - Où elle tourne
+  - Ce qu'elle envoie au LLM
+* - La saisie des notes
+  - le terminal, sur mon Mac
+  - le texte de la note
+* - L'agenda
+  - Radicale, sur mon Mac
+  - les événements que l'agent lit
+* - L'horaire de cours
+  - un fichier, sur mon Mac
+  - les cours du jour demandé
+* - Le LLM
+  - OpenAI, aux États-Unis, pour l'instant ; après la version intermédiaire, un modèle open source en Suisse (Infomaniak ou mon Mac)
+  - –
+```
+
+Tant que le LLM tourne aux États-Unis, tout ce que l'agent lui envoie quitte donc la Suisse. C'est pourquoi, avec OpenAI, l'agent ne travaille que sur des données fictives : un agenda de test, un horaire inventé et les notes de Noah. Avec la version souveraine, l'agent pourra travailler sur mes vraies données, puisqu'elles resteront en Suisse.
+
+Le tableau suivant reprend les risques de sécurité et de confidentialité de mon cahier des charges, avec la parade prévue pour chacun et son état actuel.
+
+```{list-table} Risques et parades
+:header-rows: 1
+:widths: 30 52 18
+
+* - Risque
+  - Parade
+  - État
+* - Modification accidentelle de l'agenda
+  - le code demande toujours l'accord avant d'écrire, en affichant le titre, la date et l'heure de l'événement
+  - en place
+* - Le LLM se trompe de date (« jeudi prochain » mal compris)
+  - le programme donne au LLM la date du jour et celle du lendemain, et calcule la date qui correspond à un numéro de jour (« le 24 ») ; l'accord est demandé avec la date affichée
+  - en partie
+* - Données personnelles envoyées à un cloud américain
+  - uniquement des données fictives avec OpenAI ; les vraies données seulement avec la version souveraine, en Suisse, après la version intermédiaire
+  - en place
+* - Vrai agenda ou vrai horaire publié par erreur sur GitHub
+  - les données de l'agenda (dossier de Radicale) et mon vrai horaire (dossier Téléchargements) sont stockés hors du dépôt
+  - en place
+* - Fuite de la clé d'API
+  - la clé est lue dans le trousseau de macOS ; elle n'est jamais écrite dans le code ni dans le dépôt
+  - en place
+* - Vol ou perte du Mac
+  - disque chiffré avec FileVault, intégré à macOS
+  - en place
+```
+
+
+(progression)=
+## Progression du TM
+
+Mon cahier des charges découpe le travail en paliers. Chacun ajoute une capacité à l'agent, et l'agent fonctionne à la fin de chaque palier : d'abord le faire marcher, puis enrichir ses entrées, planifier, le rendre souverain et, si le temps le permet, le rendre plus autonome et l'étendre. Pour la version intermédiaire, je me limite aux paliers 1 et 2.
+
+```{list-table} Les paliers du TM et leur état au 16.12.2026
+:header-rows: 1
+:widths: 22 46 32
+
+* - Palier
+  - Ce qu'il ajoute
+  - État
+* - 1\. Agenda géré à partir de notes écrites
+  - l'agent ajoute, modifie, supprime ou consulte un événement, avec l'accord de l'utilisateur, et signale les conflits
+  - en cours : fonctionne dans le terminal, avec l'horaire de cours ; la fenêtre de discussion reste à faire
+* - 2\. Nouvelles sources
+  - l'agent lit les notes prises sur le téléphone (l'horaire de cours, prévu ici, a été avancé au palier 1)
+  - à faire avant la version intermédiaire
+* - 3\. Planification
+  - l'agent propose des créneaux de révision à partir des devoirs et des évaluations
+  - après la version intermédiaire
+* - 4\. Passage à un modèle souverain
+  - le même agent avec un modèle open source, comparé à la version avec OpenAI
+  - après la version intermédiaire
+* - 5\. Autonomie réglée
+  - les actions autorisées à l'avance se font sans demander l'accord
+  - si le temps le permet
+* - 6\. Extensions
+  - par exemple la saisie vocale ou les trajets en train
+  - si le temps le permet
+```
+
+Le 13.12.2026, l'agent a traité correctement trois notes de Noah, dont « lundi 24, maths éval », et j'ai vérifié le résultat dans l'agenda.
+
+Depuis le cahier des charges d'octobre, plusieurs choix ont changé ou ont été faits. Chacun concerne un palier précis :
+
+- **Palier 1, l'agenda.** Le cahier des charges laissait ce choix ouvert. J'ai pris Radicale, un petit serveur d'agenda gratuit qui tourne sur mon Mac. Il utilise CalDAV, le standard des agendas, tout comme l'agenda d'Infomaniak, que mon professeur m'a conseillé le 12.11.2026 pour pouvoir aussi le consulter sur mon téléphone. Passer de l'un à l'autre ne changerait que l'adresse et le mot de passe.
+- **Palier 1, la saisie.** Je commence par le terminal, le plus simple. Une petite fenêtre de discussion suivra avant la version intermédiaire.
+- **Du palier 2 au palier 1, l'horaire.** L'horaire de cours était prévu au palier 2. Je l'ai avancé au palier 1, pour que l'agent connaisse les heures de cours dès le départ et signale un événement placé pendant un cours.
+- **Palier 2, les notes du téléphone.** L'outil qui les recevra n'est pas encore choisi. Le cahier des charges citait Notion, dont les données sont stockées aux États-Unis. Une messagerie comme Telegram est une autre piste, mais elle n'est pas suisse non plus : il faudra en tenir compte dans le choix.
+- **Palier 4, l'endroit où tourne le modèle.** Le cahier des charges prévoyait l'API d'Infomaniak, parce que je pensais que mon Mac, avec 8 Go de mémoire, ne pouvait pas faire tourner un LLM. Le 29.10.2026, mon professeur m'a conseillé d'essayer un très petit modèle, LFM3. Je l'ai testé en novembre sur mon Mac avec cinq notes, chacune notée sur 2 points : il tourne, mais il n'a obtenu que 6 points sur 10 et a réfléchi environ 21 secondes par note. Ses erreurs sur les dates m'ont aussi montré qu'il valait mieux les faire calculer par le programme. Le choix entre l'API d'Infomaniak et un modèle sur mon Mac n'est pas encore fait : je le ferai au début du palier 4. Dans les deux cas, le modèle tournera en Suisse.
 
 ## Motivation
 
-Premièrement, l'idée m'est venue à la rentrée : je n'avais pas d'agenda et je devais en trouver un qui me convenait dans le format, donc j'ai pris un agenda basique. Mais le souci, c'est que je me rends compte que c'est pénible de noter et parfois de s'organiser pour les devoirs, révisions, etc. Je n'ai pas d'outil à disposition pour faire cela. C'est de là que vient cette idée. 
+Premièrement, l'idée m'est venue à la rentrée : je n'avais pas d'agenda et je devais en trouver un qui me convienne dans le format, donc j'ai pris un agenda basique. Mais le souci, c'est que je me suis rendu compte que c'était pénible de noter et parfois de s'organiser pour les devoirs, les révisions, etc. Actuellement, je n'ai pas d'outil adapté à mon besoin. Il existe bien des formules, le plus souvent payantes, mais avec elles, mes données ne sont plus en ma possession, puisqu'elles sont stockées aux États-Unis. De plus, il leur manque tout l'aspect personnel d'un agenda intelligent pensé pour un étudiant. C'est de là que vient cette idée. 
 
-Cet agent m'intéresse particulièrement par son utilité : avoir un emploi du temps bien structuré. De plus, le côté souverain me permettra de comparer les deux mondes de l'IA actuelle : d'un côté l'open source et de l'autre les fournisseurs fermés. D'un point de vue technique aussi, j'ai envie de comprendre les mécanismes derrière le tool calling, la boucle agentique, la gestion de la mémoire ; ce projet me permettra de réellement les aborder, les utiliser ou encore les tester. 
+Cet agent m'intéresse particulièrement par son utilité : avoir un emploi du temps bien structuré. De plus, le côté souverain me permettra de comparer les deux mondes de l'IA actuelle : d'un côté l'open source et de l'autre les fournisseurs fermés. D'un point de vue technique aussi, j'ai envie de comprendre les mécanismes derrière le *tool calling*, la boucle agentique et la gestion de la mémoire ; ce projet me permettra de réellement les aborder, les utiliser ou encore les tester. 
 
-Je pense aussi que la souveraineté est nécessaire dans ce sujet car le planning c'est quelque chose de personnel et ce qu'il contient révèle de la sphère privée de chacun, comme les rendez-vous médicaux. La souveraineté permet de garder ses données en Suisse, sur sa machine ou chez un hébergeur suisse, plutôt que sur des serveurs américains où une fuite est possible {cite}`openai2023outage`.
+Je pense aussi que la souveraineté est nécessaire dans ce sujet, car un planning est personnel : ce qu'il contient relève de la sphère privée de chacun, comme les rendez-vous médicaux. La souveraineté permet de garder ses données en Suisse, sur sa machine ou chez un hébergeur suisse, plutôt que sur des serveurs américains où une fuite est possible {cite}`openai2023outage`, et de savoir quelle loi s'applique à leur conservation.
+
+Enfin, il faut parler du coût d'un abonnement chez un fournisseur de LLM comme Anthropic ou OpenAI. Ce coût est encore abordable aujourd'hui, mais nous ne sommes pas à l'abri d'une hausse brutale des prix. La raison est que faire tourner les LLM, ce qu'on appelle l'inférence, coûte très cher : Sam Altman, le directeur d'OpenAI, a reconnu que l'entreprise perdait de l'argent sur son abonnement le plus cher, à 200 dollars par mois, parce que les utilisateurs s'en servaient plus que prévu {cite}`techcrunch2025pro`. OpenAI dépense en effet plus qu'elle ne gagne : elle s'attendait à perdre environ 5 milliards de dollars en 2024 et, d'après des documents internes révélés par le *New York Times*, prévoyait de faire passer son abonnement ChatGPT Plus de 20 à 44 dollars par mois d'ici 2029 {cite}`techcrunch2024prix`. Il est donc normal de se méfier d'une augmentation du prix de leurs abonnements, qui servirait à réduire leurs pertes. C'est pourquoi une solution souveraine, avec un modèle open source, est primordiale : on ne dépend plus d'un seul fournisseur, car le même modèle peut tourner chez un autre hébergeur ou, si l'ordinateur le permet, sur sa propre machine.
+
 
 
 

@@ -90,6 +90,9 @@ html_theme_options = {
 
 ####### MyST configuration
 myst_enable_extensions = ["colon_fence", "linkify"]
+# Seules les adresses qui commencent par http(s):// deviennent des liens
+# (sinon « Reclaim.ai » devenait un lien, avec l'adresse affichée dans le PDF).
+myst_linkify_fuzzy_links = False
 
 
 # -- Options for LaTeX output ---------------------------------------------
@@ -109,6 +112,8 @@ latex_elements = {
 %\setlength{\cftchapnumwidth}{0.75cm}
 %\setlength{\cftsecindent}{\cftchapnumwidth}
 %\setlength{\cftsecnumwidth}{1.25cm}
+% Noms propres que LaTeX ne doit jamais couper en fin de ligne (sinon « Ope-nAI »).
+\babelhyphenation{OpenAI Infomaniak}
 \newcommand{\seminarytitle}{<<seminary_title>>}
 \newcommand{\customizeinfos}{<<customize_infos>>}
 % Liens des citations (sphinxcontrib-bibtex) : en français, babel rend le « : »
