@@ -129,9 +129,11 @@ Ces mesures serviront à trois comparaisons :
 - la version avec OpenAI face à la version souveraine, sur les mêmes scénarios : justesse (les quatre premiers indicateurs), temps de réponse et coût. C'est la comparaison centrale de ce travail, car elle répond à la problématique : ce que la souveraineté coûte, ou ne coûte pas ;
 - si une saisie vocale est ajoutée, la même note écrite puis dite à voix haute, pour mesurer les erreurs de transcription sur les dates, les heures et les noms.
 
+(souverainete)=
+
 ### Souveraineté et risques
 
-Dans mon projet, la souveraineté repose sur deux choix : tout ce qui peut tourner sur mon Mac y reste, et le LLM tournera en Suisse, chez Infomaniak ou sur mon Mac lui-même. Le tableau ci-dessous montre où tourne chaque partie de l'agent et ce qu'elle envoie au LLM.
+Dans mon projet, la souveraineté porte d'abord sur le LLM, parce que c'est la partie la plus difficile à remplacer. Pour une messagerie ou un agenda, il existe des équivalents open source qui font le même travail. Pour un LLM, un modèle open source n'est pas forcément aussi bon qu'un modèle fermé : c'est justement ce que mon travail mesure. Concrètement, le LLM tournera en Suisse, chez Infomaniak ou sur mon Mac lui-même, et tout ce qui peut tourner sur mon Mac y reste. Le tableau ci-dessous montre où tourne chaque partie de l'agent et ce qu'elle envoie au LLM.
 
 ```{list-table} Où tourne chaque partie de l'agent
 :header-rows: 1
@@ -154,7 +156,7 @@ Dans mon projet, la souveraineté repose sur deux choix : tout ce qui peut tourn
   - –
 ```
 
-Tant que le LLM tourne aux États-Unis, tout ce que l'agent lui envoie quitte donc la Suisse. C'est pourquoi, avec OpenAI, l'agent ne travaille que sur des données fictives : un agenda de test, un horaire inventé et les notes de Noah. Avec la version souveraine, l'agent pourra travailler sur mes vraies données, puisqu'elles resteront en Suisse.
+Tant que le LLM tourne aux États-Unis, tout ce que l'agent lui envoie quitte donc la Suisse. C'est pourquoi, avec OpenAI, l'agent ne travaille que sur des données fictives : un agenda de test, un horaire inventé et les notes de Noah. Avec la version souveraine, l'agent pourra travailler sur mes vraies données, puisque le LLM qui les traite tournera en Suisse.
 
 Le tableau suivant reprend les risques de sécurité et de confidentialité de mon cahier des charges, avec la parade prévue pour chacun et son état actuel.
 
@@ -225,7 +227,7 @@ Depuis le cahier des charges d'octobre, plusieurs choix ont changé ou ont été
 - **Palier 1, l'agenda.** Le cahier des charges laissait ce choix ouvert. J'ai pris Radicale, un petit serveur d'agenda gratuit qui tourne sur mon Mac. Il utilise CalDAV, le standard des agendas, tout comme l'agenda d'Infomaniak, que mon professeur m'a conseillé le 12.11.2026 pour pouvoir aussi le consulter sur mon téléphone. Passer de l'un à l'autre ne changerait que l'adresse et le mot de passe.
 - **Palier 1, la saisie.** Je commence par le terminal, le plus simple. Une petite fenêtre de discussion suivra avant la version intermédiaire.
 - **Du palier 2 au palier 1, l'horaire.** L'horaire de cours était prévu au palier 2. Je l'ai avancé au palier 1, pour que l'agent connaisse les heures de cours dès le départ et signale un événement placé pendant un cours.
-- **Palier 2, les notes du téléphone.** L'outil qui les recevra n'est pas encore choisi. Le cahier des charges citait Notion, dont les données sont stockées aux États-Unis. Une messagerie comme Telegram est une autre piste, mais elle n'est pas suisse non plus : il faudra en tenir compte dans le choix.
+- **Palier 2, les notes du téléphone.** L'outil qui les recevra n'est pas encore choisi. Le cahier des charges citait Notion ; une messagerie comme Telegram est une autre piste. Aucun des deux n'est suisse, mais ce n'est pas un problème : la souveraineté de mon projet porte sur le LLM (voir la section {ref}`souverainete`), et ce canal pourra être remplacé plus tard en ne changeant que la partie qui reçoit les notes.
 - **Palier 4, l'endroit où tourne le modèle.** Le cahier des charges prévoyait l'API d'Infomaniak, parce que je pensais que mon Mac, avec 8 Go de mémoire, ne pouvait pas faire tourner un LLM. Le 29.10.2026, mon professeur m'a conseillé d'essayer un très petit modèle, LFM3. Je l'ai testé en novembre sur mon Mac avec cinq notes, chacune notée sur 2 points : il tourne, mais il n'a obtenu que 6 points sur 10 et a réfléchi environ 21 secondes par note. Ses erreurs sur les dates m'ont aussi montré qu'il valait mieux les faire calculer par le programme. Le choix entre l'API d'Infomaniak et un modèle sur mon Mac n'est pas encore fait : je le ferai au début du palier 4. Dans les deux cas, le modèle tournera en Suisse.
 
 ## Motivation
