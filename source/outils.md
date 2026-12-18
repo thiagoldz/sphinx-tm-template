@@ -104,7 +104,7 @@ L'agent utilise le calendrier « Agenda TM », un calendrier de test créé le
 accèdent avec la bibliothèque Python `caldav`. Les événements que lisent les
 outils sont envoyés à OpenAI, comme tous les résultats des outils, mais il ne
 s'agit que d'événements de test. Comme CalDAV est un standard, passer plus
-tard de Radicale à l'agenda d'Infomaniak ne devrait demander de changer que la
+tard de Radicale à un autre agenda CalDAV, comme celui d'Infomaniak, ne devrait demander de changer que la
 connexion au calendrier, au début de `code/outils/agenda.py` (l'adresse et les
 identifiants, avec un vrai mot de passe à ranger en sécurité), pas les
 fonctions des outils.
