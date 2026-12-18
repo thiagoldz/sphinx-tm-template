@@ -180,7 +180,7 @@ Le tableau suivant reprend les risques de sécurité et de confidentialité de m
   - les données de l'agenda (dossier de Radicale) et mon vrai horaire (dossier Téléchargements) sont stockés hors du dépôt
   - en place
 * - Fuite de la clé d'API
-  - la clé est lue dans le trousseau de macOS ; elle n'est jamais écrite dans le code ni dans le dépôt
+  - la clé est lue dans une variable d'environnement ; sur mon Mac, elle est rangée dans le trousseau de macOS ; elle n'est jamais écrite dans le code ni dans le dépôt
   - en place
 * - Vol ou perte du Mac
   - disque chiffré avec FileVault, intégré à macOS

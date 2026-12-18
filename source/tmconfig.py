@@ -1,6 +1,6 @@
 class TMConfig:
 
-    title = u'Développement d’un agent IA auto-hébergé pour la planification intelligente de l’agenda d’un étudiant'
+    title = u'Agent IA pour la planification intelligente de l’agenda d’un étudiant'
     first_name = 'Thiago'
     last_name = 'Larderaz'
     author = f'{first_name} {last_name}'

@@ -3,8 +3,8 @@
     You can adapt this file completely to your liking, but it should at least
     contain the root `toctree` directive.
 
-Titre du travail de maturité
-============================
+Agent IA pour la planification intelligente de l’agenda d’un étudiant
+=====================================================================
 
 ..  toctree::
     :maxdepth: 2

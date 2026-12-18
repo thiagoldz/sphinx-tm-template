@@ -64,8 +64,11 @@ toujours le code qui l'exécute. Les descriptions sont dans un fichier à part
 pour que la future version souveraine de l'agent utilise exactement les mêmes.
 
 La clé de l'API, qui identifie mon compte OpenAI et sert à facturer les appels,
-est rangée dans le trousseau de macOS. Le code l'y lit au lancement : elle
-n'apparaît ni dans le code ni dans le dépôt GitHub.
+est lue dans la variable d'environnement `OPENAI_API_KEY`, comme dans les
+labos : le même code fonctionne sous macOS, Linux et Windows (avec WSL). Sur
+mon Mac, la clé est rangée dans le trousseau de macOS, et le Terminal la place
+dans cette variable à son ouverture. Elle n'apparaît ni dans le code ni dans le
+dépôt GitHub.
 
 Les descriptions des sept outils sont renvoyées au LLM à chaque appel, avec
 toute la conversation (le *prompt* système, la note, les appels d'outils et leurs
@@ -457,15 +460,23 @@ delete_event({"uid": "…"})
 ## Installer et lancer l'agent
 
 Ces instructions permettent de faire tourner l'agent sur un autre ordinateur.
-Toutes les commandes se tapent dans le Terminal, depuis le dossier du dépôt
+Toutes les commandes se tapent dans un terminal, depuis le dossier du dépôt
 `tm`, sauf `git clone`, qui se tape dans le dossier où l'on veut ranger le
-dépôt.
+dépôt. Elles sont les mêmes sur tous les systèmes, sauf à l'étape 2.
 
 ### Ce qu'il faut
 
-- Un Mac : le code lit la clé de l'API dans le trousseau de macOS.
+- macOS, Linux, ou Windows avec WSL (le sous-système Linux de Windows). Sous
+  Windows, toutes les commandes se tapent dans le terminal d'Ubuntu de WSL, et
+  le dépôt se range dans le dossier Linux (`~`), pas dans `/mnt/c`.
 - L'outil `uv` {cite}`uv`, qui installe la bonne version de Python et les
-  bibliothèques du projet.
+  bibliothèques du projet. La même commande l'installe sur macOS et sur
+  Linux/WSL :
+
+  ```bash
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+  ```
+
 - Git et un accès au dépôt privé `thiagoldz/tm` sur GitHub.
 - Une clé de l'API d'OpenAI, sur un compte qui a un peu de crédit : une note
   a coûté au plus un millième de dollar lors de mes tests.
@@ -486,7 +497,11 @@ puis la dernière commande y installe les quatre bibliothèques de l'agent,
 listées avec leur version dans `code/requirements.txt` : `openai`, `caldav`,
 `icalendar` et `radicale`.
 
-**2. Ranger la clé de l'API dans le trousseau de macOS.** Copier la clé (depuis
+**2. Donner la clé de l'API à l'agent.** L'agent lit la clé dans la variable
+d'environnement `OPENAI_API_KEY`. Sans elle, il s'arrête avec le message
+« Clé absente ».
+
+*Sous macOS.* Ranger la clé dans le trousseau de macOS : copier la clé (depuis
 le site d'OpenAI ou une copie de secours), puis taper :
 
 ```bash
@@ -495,7 +510,7 @@ security add-generic-password -U -s tm-openai -a tm-mac -w "$(pbpaste)"
 
 `"$(pbpaste)"` colle le contenu du presse-papiers : la clé n'est ni tapée dans
 la commande, ni affichée, ni écrite dans un fichier du dépôt. `-U` remplace la
-clé si elle est déjà rangée. Le code la retrouve grâce aux deux noms
+clé si elle est déjà rangée. On la retrouve grâce aux deux noms
 `tm-openai` et `tm-mac`. La saisie cachée de macOS (`-w` sans rien après) ne
 convient pas : elle ne garde que les 128 premiers caractères, alors qu'une clé
 d'OpenAI en compte environ 165. Le 09.12.2026, elle m'a valu une erreur
@@ -505,6 +520,31 @@ Une fois la clé rangée, vider le presse-papiers :
 
 ```bash
 pbcopy < /dev/null
+```
+
+Enfin, demander au Terminal de placer la clé dans la variable à chaque
+ouverture, puis ouvrir un nouveau terminal :
+
+```bash
+echo 'export OPENAI_API_KEY="$(security find-generic-password -s tm-openai -a tm-mac -w)"' >> ~/.zshrc
+```
+
+*Sous Linux ou WSL.* Deux possibilités :
+
+- **à chaque fois** : taper `read -rs OPENAI_API_KEY`, coller la clé (rien ne
+  s'affiche), appuyer sur Entrée, puis taper `export OPENAI_API_KEY`. La clé
+  n'est écrite nulle part, mais il faut le refaire dans chaque nouveau terminal
+  où l'on lance l'agent ;
+- **une fois pour toutes** : ajouter la ligne `export OPENAI_API_KEY="…"`, avec
+  la clé entre les guillemets, à la fin du fichier `~/.bashrc`, puis ouvrir un
+  nouveau terminal. C'est plus pratique, mais la clé est alors écrite en clair
+  dans ce fichier.
+
+Pour vérifier, sur tous les systèmes, que la variable est remplie (la clé ne
+s'affiche pas) :
+
+```bash
+[ -n "$OPENAI_API_KEY" ] && echo "clé présente" || echo "clé absente"
 ```
 
 **3. Créer le calendrier « Agenda TM ».** Lancer Radicale (étape 1 de la partie
@@ -527,7 +567,7 @@ Radicale est en anglais :
 
 ### Utiliser l'agent
 
-**1. Lancer Radicale** dans un onglet du Terminal à part, et le laisser tourner
+**1. Lancer Radicale** dans un terminal à part, et le laisser tourner
 pendant toute l'utilisation de l'agent :
 
 ```bash
@@ -585,7 +625,6 @@ moment, l'agent prend ce même jeudi 12.11 à 9 h 52 comme « maintenant ».
 
 ### Limites de cette version
 
-- L'agent ne fonctionne que sur macOS, à cause du trousseau.
 - L'adresse du calendrier est écrite dans le code : il faut la changer à la
   main dans `code/outils/agenda.py` (étape 3 de l'installation).
 - L'agent traite une seule note par lancement, avec une date fictive (le moment
