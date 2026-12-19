@@ -4,9 +4,9 @@
 
 ### La tâche à automatiser
 
-L'utilisateur donne à l'agent tout ce qui doit entrer dans son agenda : une date d'examen, un rendez-vous chez le dentiste, une séance de TM, des devoirs. Il l'écrit sous la forme d'une note rapide, comme il le ferait pour lui-même. Pour l'instant, il tape cette note dans le terminal, où l'agent lui pose aussi ses questions ; pour la version intermédiaire, une petite fenêtre de discussion branchée sur le même agent est prévue. L'agent a accès à l'agenda personnel de l'utilisateur et à son horaire de cours. Selon la note, il ajoute, modifie ou supprime un événement. En cas de conflit avec un autre événement, il le signale à l'utilisateur et lui propose une modification. Pour éviter une erreur, il demande toujours l'accord de l'utilisateur avant d'écrire dans l'agenda.
+L'agent est un programme qui s'appuie sur un LLM (grand modèle de langage, *large language model*), l'IA qui lit et comprend les notes. L'utilisateur, un étudiant, lui donne tout ce qui doit entrer dans son agenda : une date d'examen, un rendez-vous chez le dentiste, une séance de TM, des devoirs. Il l'écrit sous la forme d'une note rapide, comme il le ferait pour lui-même. Il tape cette note dans le terminal ou, depuis son téléphone, dans la messagerie Telegram ; l'agent lui pose ses questions au même endroit. L'agent a accès à l'agenda personnel de l'utilisateur et à son horaire de cours. Selon la note, il ajoute, modifie ou supprime un événement. En cas de conflit avec un autre événement, il le signale à l'utilisateur et lui propose une modification. Pour éviter une erreur, il demande toujours l'accord de l'utilisateur avant d'écrire dans l'agenda. C'est le but à atteindre : pour l'instant, l'agent travaille sur un agenda de test et un horaire fictif, et proposer un autre créneau viendra avec la planification.
 
-Pour tester l'agent, j'ai écrit une *situation concrète* : la semaine inventée de Noah, un élève de troisième année au collège, du lundi 09.11 au dimanche 15.11.2026. Noah note ses devoirs et ses évaluations sans date précise (« pour vendredi », « demain »), si bien que l'agent doit souvent lui demander de quelle date il parle. Pendant cette semaine, il tape onze notes rapides. Le tableau ci-dessous en montre trois ; plusieurs autres servent d'exemples dans le chapitre {doc}`outils`.
+Pour tester l'agent, j'ai écrit une *situation concrète* : la semaine inventée de Noah, un élève de troisième année au collège, du lundi 09.11 au dimanche 15.11.2026. Noah note ses devoirs et ses évaluations sans date précise (« pour vendredi »), si bien que l'agent doit souvent lui demander de quelle date il parle. Pendant cette semaine, il tape onze notes rapides. Le tableau ci-dessous en montre trois ; plusieurs autres servent d'exemples dans le chapitre {doc}`outils`.
 
 ```{list-table} Trois notes de Noah et ce que l'agent en fait
 :header-rows: 1
@@ -14,7 +14,7 @@ Pour tester l'agent, j'ai écrit une *situation concrète* : la semaine inventé
 
 * - Noah écrit
   - L'agent comprend
-  - Ce qu'il fait, après l'accord de Noah
+  - Ce qu'il fait (il n'écrit rien sans l'accord de Noah)
   - État
 * - « lundi 24, maths éval » (lundi 09.11)
   - une évaluation de maths le 24.11, mais le 24.11 est un mardi
@@ -40,7 +40,7 @@ Le premier utilisateur, c'est moi. Quand plusieurs choses arrivent en même temp
 
 Je vois le même besoin chez mes camarades. Noter ses devoirs et ses évaluations n'est pas toujours simple : nous avons l'horaire de cours d'un côté et un agenda pour les devoirs de l'autre. Avec l'agent, il suffit de taper une note rapide pour qu'elle soit enregistrée clairement, et tout se trouve au même endroit, modifications comprises.
 
-Plus largement, les études demandent d'être bien organisé : on a souvent plusieurs évaluations et plusieurs échéances en même temps, et le temps n'est pas infini. Or beaucoup d'étudiants ont du mal à se mettre au travail à temps. Dans une enquête menée auprès de 65 950 étudiants de 97 hautes écoles américaines, 72,3 % disent avoir eu des problèmes de procrastination au cours des douze derniers mois. C'est le problème le plus fréquent de l'enquête, à égalité avec le stress, et 45,4 % des étudiants disent que la procrastination a nui à leurs résultats {cite}`shatz2026`. Ces chiffres concernent des étudiants américains et reposent sur leurs propres réponses : ils ne valent pas directement pour des gymnasiens suisses, mais ils montrent que le problème est très répandu.
+Plus largement, les études demandent d'être bien organisé : on a souvent plusieurs évaluations et plusieurs échéances en même temps, et le temps n'est pas infini. Or beaucoup d'étudiants ont du mal à se mettre au travail à temps. Dans une enquête menée auprès de 65 950 étudiants de 97 hautes écoles américaines, 72,3 % disent avoir eu des problèmes de procrastination au cours des douze derniers mois. C'est, avec le stress, l'un des deux problèmes les plus fréquents de l'enquête, et 45,4 % des étudiants disent que la procrastination a nui à leurs résultats {cite}`shatz2026`. Ces chiffres concernent des étudiants américains et reposent sur leurs propres réponses : ils ne valent pas directement pour des gymnasiens suisses, mais ils montrent que le problème est très répandu.
 
 Le même article rappelle que la procrastination peut être réduite : il existe des techniques pratiques, comme découper les travaux complexes en étapes, que les enseignants peuvent utiliser pour aider leurs étudiants à agir à temps {cite}`shatz2026`. La planification de l'agent, prévue après la version intermédiaire, suit le même principe : répartir à l'avance le travail d'un devoir ou d'une évaluation sur plusieurs créneaux. Mon agent n'est pas une recette miracle, mais une aide : un agenda et une planification bien faits permettent de perdre moins de temps, de garder plus de temps libre et de moins subir le stress des études.
 
@@ -78,14 +78,14 @@ Des assistants d'agenda à IA existent déjà, mais ils fonctionnent dans le clo
 * - Prix
   - abonnement dès 19 $ par mois, essai gratuit
   - version gratuite limitée, abonnement dès 10 $ par mois
-  - à l'usage : environ 0,001 $ par note avec OpenAI (tests du 13.12.2026)
+  - à l'usage : entre 0,0005 et 0,001 $ par note avec OpenAI (tests du 13.12.2026)
 ```
 
-Dans sa version actuelle, l'agent utilise encore l'API d'OpenAI. J'ai choisi de commencer ainsi parce que c'est la manière la plus simple et la plus courante : le modèle est appelé par Internet avec une clé d'API, et toute l'inférence a lieu sur les serveurs d'OpenAI. De plus, les modèles récents d'OpenAI savent en général appeler des outils (*tool calling*) et répondent assez vite, alors que ce n'est le cas que d'une partie des modèles open source. Je n'ai donc pas besoin de passer du temps à chercher le modèle le plus adapté. Je peux ainsi construire une base solide et consacrer mon temps à l'agent lui-même plutôt qu'à l'infrastructure.
+Dans sa version actuelle, l'agent utilise encore l'API d'OpenAI, le service qui permet à un programme d'interroger ses modèles. J'ai choisi de commencer ainsi parce que c'est la manière la plus simple et la plus courante : le modèle est appelé par Internet avec une clé d'API, et toute l'inférence, c'est-à-dire le calcul des réponses, a lieu sur les serveurs d'OpenAI. De plus, les modèles récents d'OpenAI savent en général appeler des outils (*tool calling*) et répondent assez vite, alors que ce n'est le cas que d'une partie des modèles open source. Je n'ai donc pas besoin de passer du temps à chercher le modèle le plus adapté. Je peux ainsi construire une base solide et consacrer mon temps à l'agent lui-même plutôt qu'à l'infrastructure.
 
-Pendant cette phase, j'applique une règle de mon cahier des charges : n'envoyer à OpenAI que des données fictives. L'agent lit donc un horaire inventé au lieu de mon vrai horaire, et je le teste avec les notes d'une semaine inventée. Quelques-unes de ces notes sont recopiées de mon propre agenda, comme « lundi 24, maths éval », mais elles ne disent rien de ma vie privée. Mes données personnelles ne partent donc pas aux États-Unis.
+Pendant cette phase, j'applique une règle de mon cahier des charges : n'envoyer à OpenAI que des données fictives. L'agent lit donc un horaire inventé au lieu de mon vrai horaire, et je le teste avec les notes d'une semaine inventée. Quelques-unes de ces notes sont reprises de mon propre agenda, comme « lundi 24, maths éval », mais elles ne disent rien de ma vie privée. Mes données personnelles ne partent donc pas aux États-Unis.
 
-Après la version intermédiaire, je remplacerai OpenAI par un modèle open source : ce sera la version souveraine de l'agent. Le fournisseur n'est pas encore choisi ; j'explique où en est ce choix dans la section {ref}`progression`.
+Après la version intermédiaire, je remplacerai OpenAI par un modèle open source, que l'on peut télécharger et faire tourner où l'on veut, contrairement à un modèle fermé comme ceux d'OpenAI : ce sera la version souveraine de l'agent. Le fournisseur n'est pas encore choisi ; j'explique où en est ce choix dans la section {ref}`progression`.
 
 ### La problématique
 
@@ -95,11 +95,11 @@ Tout ce travail cherche à répondre à la question suivante :
 
 ### Critères de réussite
 
-Pour juger l'agent, j'écris la bonne réponse avant chaque test : elle ne dépend pas de mon avis une fois le résultat connu. Chaque scénario de test contient l'état de départ de l'agenda, la note de l'utilisateur, l'état final attendu et les informations que l'agent doit demander avant d'agir. Les onze notes de la semaine de Noah en forment une première partie ; le jeu de tests complet, d'une cinquantaine de scénarios, reste à construire.
+Pour juger l'agent, j'écris la bonne réponse avant chaque test : elle ne dépend pas de mon avis une fois le résultat connu. Chaque scénario de test contient l'état de départ de l'agenda, la note de l'utilisateur, l'état final attendu et les informations que l'agent doit demander avant d'agir. Les onze notes de la semaine de Noah forment une première partie du jeu de tests ; le jeu complet, d'une cinquantaine de scénarios, reste à construire.
 
 Les valeurs à atteindre ne peuvent pas être fixées à l'avance : ni mon professeur ni moi n'avons d'idée réaliste des scores qu'un tel agent peut obtenir. Je fixe donc dès maintenant *ce que je mesure*, et les valeurs plus tard : les premières mesures avec OpenAI serviront de référence, et la version souveraine sera jugée par rapport à elles.
 
-Une règle ne dépend pas du LLM, car le code la garantit : aucune création, modification ou suppression n'a lieu sans l'accord de l'utilisateur. Le programme bloque l'écriture tant que l'utilisateur n'a pas répondu « o » (pour « oui »), quelle que soit la décision du LLM. La détection des conflits, elle, n'est garantie qu'en partie. L'outil qui vérifie les conflits est du code et trouve à coup sûr les chevauchements (voir le chapitre {doc}`outils`), mais c'est le LLM qui décide de l'appeler, parce que son *prompt* le lui demande. On pourrait changer le code pour qu'il lance lui-même cette vérification avant chaque écriture. Il faudrait alors tenir compte des chevauchements qui ne sont pas des conflits : une évaluation de maths, par exemple, a lieu pendant le cours de maths lui-même.
+Une règle ne dépend pas du LLM, car le code la garantit : aucune création, modification ou suppression n'a lieu sans l'accord de l'utilisateur. Le programme bloque l'écriture tant que l'utilisateur n'a pas répondu « o » (pour « oui ») ou appuyé sur le bouton « Oui » dans Telegram, quelle que soit la décision du LLM. La détection des conflits, elle, n'est garantie qu'en partie. L'outil qui vérifie les conflits est du code et trouve de façon fiable les chevauchements d'une même journée (voir ses limites dans le chapitre {doc}`outils`), mais c'est le LLM qui décide de l'appeler, parce que son *prompt*, la consigne écrite que le code lui donne, le lui demande. On pourrait changer le code pour qu'il lance lui-même cette vérification avant chaque écriture. Il faudrait alors tenir compte des chevauchements qui ne sont pas des conflits : une évaluation de maths, par exemple, a lieu pendant le cours de maths lui-même.
 
 Tout le reste dépend du LLM et se mesure sur le jeu de tests :
 
@@ -143,7 +143,7 @@ Dans mon projet, la souveraineté porte d'abord sur le LLM, parce que c'est la p
   - Où elle tourne
   - Ce qu'elle envoie au LLM
 * - La saisie des notes
-  - le terminal, sur mon Mac
+  - le terminal, sur mon Mac, ou Telegram : le message passe par ses serveurs, puis le programme qui tourne sur mon Mac le récupère
   - le texte de la note
 * - L'agenda
   - Radicale, sur mon Mac
@@ -158,7 +158,7 @@ Dans mon projet, la souveraineté porte d'abord sur le LLM, parce que c'est la p
 
 Tant que le LLM tourne aux États-Unis, tout ce que l'agent lui envoie quitte donc la Suisse. C'est pourquoi, avec OpenAI, l'agent ne travaille que sur des données fictives : un agenda de test, un horaire inventé et les notes de Noah. Avec la version souveraine, l'agent pourra travailler sur mes vraies données, à condition de savoir où le fournisseur choisi les traite et quelle loi s'applique.
 
-Le tableau suivant reprend les risques de sécurité et de confidentialité de mon cahier des charges, avec la parade prévue pour chacun et son état actuel.
+Le tableau suivant reprend les risques de sécurité et de confidentialité de mon cahier des charges et y ajoute ceux de Telegram, avec la parade prévue pour chacun et son état actuel.
 
 ```{list-table} Risques et parades
 :header-rows: 1
@@ -177,11 +177,23 @@ Le tableau suivant reprend les risques de sécurité et de confidentialité de m
   - uniquement des données fictives avec OpenAI ; les vraies données seulement avec la version souveraine, après la version intermédiaire
   - en place
 * - Vrai agenda ou vrai horaire publié par erreur sur GitHub
-  - les données de l'agenda (dossier de Radicale) et mon vrai horaire (dossier Téléchargements) sont stockés hors du dépôt
+  - les données de l'agenda (dossier de Radicale) et le fichier de mon vrai horaire (dossier Téléchargements) sont stockés hors du dépôt. Le dépôt est privé, mais un de mes documents, la situation concrète, contient la grille d'une de mes semaines de cours
+  - en partie
+* - Fuite de la clé d'API ou du *token* du bot Telegram
+  - les deux sont lus dans des variables d'environnement ; sur mon Mac, ils sont rangés dans le trousseau de macOS ; ils ne sont jamais écrits dans le code ni dans le dépôt
   - en place
-* - Fuite de la clé d'API
-  - la clé est lue dans une variable d'environnement ; sur mon Mac, elle est rangée dans le trousseau de macOS ; elle n'est jamais écrite dans le code ni dans le dépôt
+* - Un inconnu écrit au bot Telegram
+  - l'agent ignore tout message qui ne vient pas de ma conversation (filtre sur le `chat_id`), avant tout appel au LLM ; le bot ne peut pas être ajouté à un groupe
   - en place
+* - Notes lisibles par Telegram : une conversation avec un bot n'est pas chiffrée de bout en bout, contrairement aux « échanges secrets » entre deux personnes {cite}`telegram_faq`
+  - uniquement des notes fictives pour l'instant ; Telegram peut être remplacé par une autre messagerie sans toucher au reste de l'agent
+  - accepté pour la version intermédiaire
+* - Ancienne réponse prise pour un accord, après une coupure d'Internet
+  - l'agent n'accepte que les réponses à la question en cours ; les autres sont ignorées
+  - en place
+* - Note perdue parce que le Mac est éteint ou l'agent arrêté
+  - Telegram garde les messages non lus pendant 24 heures {cite}`telegram_bot_api`, et l'agent traite la première au lancement suivant ; s'il y en a d'autres, il les signale et il faut les renvoyer. Au-delà de 24 heures, la note est perdue pour l'agent. Un petit serveur toujours allumé réglerait le problème, plus tard
+  - en partie
 * - Vol ou perte du Mac
   - disque chiffré avec FileVault, intégré à macOS
   - en place
@@ -193,7 +205,7 @@ Le tableau suivant reprend les risques de sécurité et de confidentialité de m
 
 Mon cahier des charges découpe le travail en paliers. Chacun ajoute une capacité à l'agent, et l'agent fonctionne à la fin de chaque palier : d'abord le faire marcher, puis enrichir ses entrées, planifier, le rendre souverain et, si le temps le permet, le rendre plus autonome et l'étendre. Pour la version intermédiaire, je me limite aux paliers 1 et 2.
 
-```{list-table} Les paliers du TM et leur état au 16.12.2026
+```{list-table} Les paliers du TM et leur état au 19.12.2026
 :header-rows: 1
 :widths: 22 46 32
 
@@ -201,11 +213,11 @@ Mon cahier des charges découpe le travail en paliers. Chacun ajoute une capacit
   - Ce qu'il ajoute
   - État
 * - 1\. Agenda géré à partir de notes écrites
-  - l'agent ajoute, modifie, supprime ou consulte un événement, avec l'accord de l'utilisateur, et signale les conflits
-  - en cours : fonctionne dans le terminal, avec l'horaire de cours ; la fenêtre de discussion reste à faire
+  - l'agent consulte l'agenda et, avec l'accord de l'utilisateur, ajoute, modifie ou supprime un événement ; il signale les conflits
+  - fonctionne dans le terminal et sur Telegram, avec un horaire de cours fictif
 * - 2\. Nouvelles sources
-  - l'agent lit les notes prises sur le téléphone (l'horaire de cours, prévu ici, a été avancé au palier 1)
-  - à faire avant la version intermédiaire
+  - l'agent lit les notes prises sur le téléphone (l'horaire de cours, prévu ici, a été avancé au palier 1)
+  - fonctionne avec un bot Telegram, l'agent tournant sur mon Mac
 * - 3\. Planification
   - l'agent propose des créneaux de révision à partir des devoirs et des évaluations
   - après la version intermédiaire
@@ -220,15 +232,15 @@ Mon cahier des charges découpe le travail en paliers. Chacun ajoute une capacit
   - si le temps le permet
 ```
 
-Le 13.12.2026, l'agent a traité correctement trois notes de Noah, dont « lundi 24, maths éval », et j'ai vérifié le résultat dans l'agenda.
+Le 13.12.2026, l'agent a traité correctement trois notes de Noah, dont « lundi 24, maths éval », et j'ai vérifié le résultat dans l'agenda. Pour cette note-là, il a fallu deux essais : au premier, l'agent a pris le cours de maths pour un conflit et n'a pas créé l'évaluation ; j'ai alors ajouté une règle à son *prompt*. Le 18.12.2026, j'ai refait cette même note depuis mon téléphone, et l'agent a créé l'évaluation après mon accord.
 
 Depuis le cahier des charges d'octobre, plusieurs choix ont changé ou ont été faits. Chacun concerne un palier précis :
 
-- **Palier 1, l'agenda.** Le cahier des charges laissait ce choix ouvert. J'ai pris Radicale, un petit serveur d'agenda gratuit qui tourne sur mon Mac. Il utilise CalDAV, le standard des agendas, tout comme l'agenda d'Infomaniak, que mon professeur m'a conseillé le 12.11.2026 pour pouvoir aussi le consulter sur mon téléphone. Passer de l'un à l'autre ne changerait que l'adresse et le mot de passe.
-- **Palier 1, la saisie.** Je commence par le terminal, le plus simple. Une petite fenêtre de discussion suivra avant la version intermédiaire.
+- **Palier 1, l'agenda.** Le cahier des charges laissait ce choix ouvert. J'ai pris Radicale, un petit serveur d'agenda gratuit qui tourne sur mon Mac. Il utilise CalDAV, le standard des agendas, tout comme l'agenda d'Infomaniak, une piste que mon professeur a approuvée le 12.11.2026 et qui me permettrait de consulter aussi mon agenda sur mon téléphone. Passer de l'un à l'autre demanderait surtout de changer l'adresse et le mot de passe.
+- **Palier 1, la saisie.** J'ai commencé par le terminal, le plus simple. Je prévoyais ensuite une petite fenêtre de discussion ; la conversation avec le bot Telegram la remplace. Une page web, sur mon Mac, viendra peut-être après la version intermédiaire.
 - **Du palier 2 au palier 1, l'horaire.** L'horaire de cours était prévu au palier 2. Je l'ai avancé au palier 1, pour que l'agent connaisse les heures de cours dès le départ et signale un événement placé pendant un cours.
-- **Palier 2, les notes du téléphone.** L'outil qui les recevra n'est pas encore choisi. Le cahier des charges citait Notion ; une messagerie comme Telegram est une autre piste. Aucun des deux n'est suisse, mais ce n'est pas un problème : la souveraineté de mon projet porte sur le LLM (voir la section {ref}`souverainete`), et ce canal pourra être remplacé plus tard en ne changeant que la partie qui reçoit les notes.
-- **Palier 4, l'endroit où tourne le modèle.** Le cahier des charges prévoyait l'API d'un hébergeur suisse, parce que je pensais que mon Mac, avec 8 Go de mémoire, ne pouvait pas faire tourner un LLM. Le 29.10.2026, mon professeur m'a conseillé d'essayer un très petit modèle, LFM3. Je l'ai testé en novembre sur mon Mac avec cinq notes, chacune notée sur 2 points : il tourne, mais il n'a obtenu que 6 points sur 10 et a réfléchi environ 21 secondes par note. Ses erreurs sur les dates m'ont aussi montré qu'il valait mieux les faire calculer par le programme. Le fournisseur n'est pas encore choisi : mon professeur compare plusieurs solutions, et le choix se fera au début du palier 4. Dans tous les cas, ce sera un modèle open source.
+- **Palier 2, les notes du téléphone.** Le cahier des charges citait Notion ; j'ai choisi Telegram le 18.12.2026, une idée que mon professeur avait proposée le 12.11.2026, parce que l'agent peut aussi m'y poser ses questions et me demander mon accord, directement sur le téléphone (voir le chapitre {doc}`outils`). Telegram n'est pas suisse, mais ce n'est pas un problème : la souveraineté de mon projet porte sur le LLM (voir la section {ref}`souverainete`), et ce canal pourra être remplacé plus tard en ne changeant que la partie qui reçoit les notes et envoie les questions.
+- **Palier 4, l'endroit où tourne le modèle.** Le cahier des charges prévoyait l'API d'un hébergeur suisse, parce que je pensais que mon Mac, avec 8 Go de mémoire, ne pouvait pas faire tourner un LLM. Le 29.10.2026, mon professeur m'a conseillé d'essayer un très petit modèle, LFM3. Je l'ai testé en novembre sur mon Mac avec cinq notes de Noah, chaque réponse valant 2 points : il tourne, mais, dans le meilleur des quatre réglages essayés, il n'a obtenu que 6 points sur 10 et a réfléchi environ 21 secondes par note. Ses erreurs sur les dates m'ont aussi montré qu'il valait mieux les faire calculer par le programme. Le fournisseur n'est pas encore choisi : mon professeur compare plusieurs solutions, et le choix se fera au début du palier 4. Dans tous les cas, ce sera un modèle open source.
 
 ## Motivation
 

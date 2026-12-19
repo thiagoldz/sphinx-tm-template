@@ -7,8 +7,9 @@ travail concret (calculer une date, lire l'horaire ou l'agenda, écrire dans
 l'agenda), puis renvoie le résultat au LLM. Ce chapitre présente
 d'abord les technologies sur lesquelles reposent les outils, puis documente
 chaque outil, et explique enfin comment installer et lancer l'agent. La boucle
-complète de l'agent est décrite dans le chapitre {doc}`architecture`, et le
-partage du travail entre le LLM et le code est justifié dans le chapitre
+complète de l'agent (il appelle le LLM, lance l'outil demandé, puis recommence)
+sera décrite dans le chapitre {doc}`architecture`, et le partage du travail entre
+le LLM et le code sera justifié dans le chapitre
 {doc}`choix`.
 
 ## Fonctionnement des outils
@@ -18,7 +19,8 @@ partage du travail entre le LLM et le code est justifié dans le chapitre
 :width: 100%
 
 Vue d'ensemble : l'étudiant, le code de l'agent, le LLM, les sept outils et
-les données qu'ils utilisent.
+les données qu'ils utilisent. Le schéma montre l'agent dans le terminal ; avec
+Telegram, seule change la façon de parler à l'étudiant.
 ```
 
 ```{tabularcolumns} \Y{0.24}\Y{0.38}\Y{0.20}\Y{0.18}
@@ -49,13 +51,14 @@ d'agir, en quatre étapes :
    attend. Ces descriptions se trouvent dans le fichier
    `code/agent/descriptions.py` ; le LLM ne voit jamais le code des outils.
 2. Au lieu de répondre par du texte, le LLM peut demander un outil. Il renvoie
-   alors le nom de l'outil et ses arguments au format JSON, par exemple
+   alors le nom de l'outil et ses arguments au format JSON (une façon standard
+   d'écrire des données sous forme de texte), par exemple
    `resolve_date` avec `{"numero": 27}`.
 3. Le code de l'agent lance la fonction Python qui correspond, puis renvoie son
    résultat au LLM, par exemple `{"date": "2026-11-27", "jour": "vendredi"}`.
 4. Avec ce résultat, le LLM demande un autre outil ou répond à l'étudiant, par
-   exemple pour lui poser une question. L'étudiant peut alors lui répondre dans
-   le Terminal ; une réponse vide (la touche Entrée seule) termine la
+   exemple pour lui poser une question. L'étudiant peut alors lui répondre, dans
+   le terminal ou sur Telegram ; la réponse « fin » termine la
    conversation. Après douze appels au LLM, le code arrête l'agent dans tous
    les cas.
 
@@ -64,8 +67,10 @@ toujours le code qui l'exécute. Les descriptions sont dans un fichier à part
 pour que la future version souveraine de l'agent utilise exactement les mêmes.
 
 La clé de l'API, qui identifie mon compte OpenAI et sert à facturer les appels,
-est lue dans la variable d'environnement `OPENAI_API_KEY`, comme dans les
-labos : le même code fonctionne sous macOS, Linux et Windows (avec WSL). Sur
+est lue dans la variable d'environnement `OPENAI_API_KEY` : une valeur que le
+terminal garde en mémoire et transmet aux programmes qu'il lance. Ce moyen existe
+sur tous les systèmes : le même code est donc prévu pour macOS, Linux et Windows
+(avec WSL, son sous-système Linux). Sur
 mon Mac, la clé est rangée dans le trousseau de macOS, et le Terminal la place
 dans cette variable à son ouverture. Elle n'apparaît ni dans le code ni dans le
 dépôt GitHub.
@@ -104,10 +109,11 @@ L'agent utilise le calendrier « Agenda TM », un calendrier de test créé le
 accèdent avec la bibliothèque Python `caldav`. Les événements que lisent les
 outils sont envoyés à OpenAI, comme tous les résultats des outils, mais il ne
 s'agit que d'événements de test. Comme CalDAV est un standard, passer plus
-tard de Radicale à un autre agenda CalDAV, comme celui d'Infomaniak, ne devrait demander de changer que la
-connexion au calendrier, au début de `code/outils/agenda.py` (l'adresse et les
-identifiants, avec un vrai mot de passe à ranger en sécurité), pas les
-fonctions des outils.
+tard de Radicale à un autre agenda CalDAV, comme celui d'Infomaniak, demanderait
+surtout de changer la connexion au calendrier, au début de `code/outils/agenda.py`
+(l'adresse et les identifiants, avec un vrai mot de passe à ranger en sécurité). Il
+faudrait aussi adapter `list_events` aux événements d'une journée entière, qu'un
+vrai agenda contient (voir ses limites plus bas).
 
 ### L'horaire au format iCalendar
 
@@ -143,16 +149,20 @@ appelle, il leur donne l'horaire fictif.
 
 Trois outils écrivent dans l'agenda : `create_event`, `update_event` et
 `delete_event`. Avant d'exécuter l'un d'eux, le code affiche ce que l'agent veut
-faire et attend la réponse de l'étudiant dans le Terminal, par exemple :
+faire et attend la réponse de l'étudiant, par exemple dans le terminal :
 
 ```text
->>> L'agent veut CRÉER « Révision de chimie » du 2026-11-25T14:00 au 2026-11-25T15:00.
->>> D'accord ? (o/n)
+>>> L'agent veut CRÉER « Évaluation de maths » le mardi 24.11, de 8 h 15 à 9 h 50.
+>>> D'accord ?
+Toi (o = Oui, n = Non) :
 ```
 
+Sur Telegram, la même question s'affiche avec deux boutons, « Oui » et « Non ».
+
 Pour une modification ou une suppression, le message donne le titre de
-l'événement, et pas seulement son identifiant, qui ne dirait rien à
-l'étudiant. Toute réponse autre que `o` est un refus, même « oui » : rien
+l'événement, sa date et son heure, et non son identifiant, qui ne dirait rien à
+l'étudiant ; pour une modification, il ajoute ce qui change. Toute réponse autre
+que `o` est un refus, même « oui » : rien
 n'est écrit, et le
 LLM reçoit le message « Refusé par l'étudiant : rien n'a été écrit dans
 l'agenda. »
@@ -162,6 +172,77 @@ fonction `lancer_outil` du fichier `agent.py`, et pas seulement dans le *prompt*
 si le LLM ignorait la consigne, aucune écriture ne passerait sans l'accord de
 l'étudiant. Les quatre autres outils ne demandent pas d'accord, car ils
 n'écrivent rien dans l'agenda.
+
+Mon premier test depuis le téléphone, le 18.12.2026, montre pourquoi une
+consigne ne suffit pas. Pour la note « lundi 24, maths éval » (la note n° 2 de la
+situation concrète, présentée plus bas), l'agent m'a fait confirmer deux fois
+la même évaluation. Le *prompt* système demande pourtant au LLM d'appeler
+directement l'outil d'écriture, sans demander la permission, puisque le code
+s'en charge. Cette fois-là, au lieu d'appeler `create_event`, le LLM a d'abord
+écrit une question ; après ma réponse, il a appelé l'outil, et le code a demandé
+l'accord à son tour. Au deuxième essai, avec la même note, une seule
+confirmation a suffi. Un LLM ne suit donc pas toujours son *prompt*. Ici,
+l'écart était sans gravité : une question de trop. L'écart inverse, écrire sans
+rien demander, serait plus grave, et c'est celui que le code empêche.
+
+### Les notes du téléphone : Telegram
+
+Dans le terminal, il faut être devant l'ordinateur pour donner une note à
+l'agent. Avec Telegram, une application de messagerie, je la lui écris depuis mon
+téléphone, là où je pense à noter quelque chose. L'agent y a son propre compte,
+un *bot* : un compte piloté par un programme et non par une personne. Je lui
+écris comme à n'importe quel contact.
+
+L'agent lui-même ne tourne pas sur le téléphone, mais toujours sur mon Mac, avec
+le programme `code/agent/telegram.py`. Entre les deux, les serveurs de Telegram
+servent de boîte aux lettres : le téléphone y dépose le message, et le programme
+vient le chercher. Il utilise pour cela l'API de Telegram
+{cite}`telegram_bot_api`, avec la bibliothèque Python `requests`. Voici le trajet
+d'une note :
+
+1. **J'envoie la note au bot.** Telegram la garde sur ses serveurs jusqu'à ce que
+   le programme la demande.
+2. **Le programme la récupère** avec la commande `getUpdates`, qui veut dire
+   « y a-t-il du nouveau ? ». S'il n'y a rien, Telegram ne répond pas tout de
+   suite : il attend jusqu'à 30 secondes qu'un message arrive, puis le programme
+   repose la question. Cette méthode (*long polling*) permet de recevoir un
+   message presque aussitôt, sans interroger Telegram en permanence.
+3. **Le programme note qu'il l'a lue.** Chaque nouveauté porte un numéro. À la
+   demande suivante, le programme donne le numéro qui suit le dernier reçu (le
+   paramètre `offset`) : Telegram sait ainsi que tout ce qui précède est lu. Sans
+   cela, il renverrait toujours les mêmes messages.
+4. **Le programme vérifie qui écrit.** N'importe qui peut trouver un bot et lui
+   envoyer un message. Or chaque conversation a un identifiant, le `chat_id`. Si
+   ce n'est pas le mien, le message est ignoré, avant tout appel au LLM.
+5. **La note entre dans la boucle de l'agent**, la même que dans le terminal : le
+   LLM la lit et demande des outils, que le code exécute sur mon Mac.
+6. **Les questions de l'agent font le chemin inverse.** Le programme les envoie
+   avec la commande `sendMessage`, puis attend ma réponse avec `getUpdates`, comme
+   pour une note.
+
+Pour passer du terminal à Telegram, la boucle de l'agent n'a presque pas changé.
+Chaque fois que l'agent doit parler à l'étudiant, il appelle une fonction,
+`demander(texte, boutons)`, qui montre un texte et renvoie la réponse. Il en
+existe deux versions : celle du terminal, dans `agent.py`, utilisée par défaut,
+et celle de Telegram, dans `telegram.py`. La boucle reçoit l'une ou l'autre au
+lancement et ne sait pas laquelle elle utilise. Remplacer Telegram par une autre
+messagerie demanderait donc d'écrire une troisième version de `demander` et la
+réception des notes, sans toucher au LLM ni aux outils.
+
+Les boutons évitent de taper les réponses les plus courantes : « Oui » et « Non »
+pour un accord, « Terminer » pour finir la conversation. Chaque bouton a un texte,
+que je vois, et une valeur, que le programme reçoit : « Oui » envoie `o`, exactement
+ce que je taperais dans le terminal. La règle de l'accord reste donc la même :
+seul `o` accepte, et tout autre message tapé à la place est un refus.
+
+Une réponse ne vaut que pour la question à laquelle elle répond. Le programme
+ignore donc un appui sur le bouton d'une ancienne question, ainsi qu'un message
+envoyé avant la question en cours ; dans ce second cas, il me le signale. J'ai
+ajouté cette règle après un test du 19.12.2026. Pendant une coupure d'Internet sur
+le Mac, j'avais appuyé plusieurs fois sur « Oui » et envoyé plusieurs messages.
+Telegram les a gardés, puis les a tous donnés au retour du réseau, et le programme
+les a pris pour des réponses aux questions suivantes. Un ancien « Oui » aurait
+ainsi pu accepter une écriture que je n'avais pas encore vue.
 
 ### Pourquoi ces outils
 
@@ -197,8 +278,9 @@ Les exemples viennent de la *situation concrète* que j'ai écrite pour tester
 l'agent : la semaine inventée de Noah, un élève de troisième année au collège,
 du lundi 09.11 au dimanche 15.11.2026. Pendant cette semaine, il tape onze
 notes rapides pour l'agent, numérotées de 1 à 11. Certaines viennent de mon
-propre agenda, recopiées mot pour mot ; les autres sont inventées pour tester
-d'autres cas (conflit, modification, suppression). J'ai utilisé les notes
+propre agenda, recopiées mot pour mot, sauf le jour des notes n° 2 et n° 6 : je l'ai
+faussé exprès, pour voir si l'agent le remarque. Les autres sont inventées pour
+tester d'autres cas (conflit, modification, suppression). J'ai utilisé les notes
 n° 2, n° 5 et n° 10 lors de mes tests du 13.12.2026.
 
 Les appels sont reconstitués à partir du code et de mon journal de travail, et
@@ -229,7 +311,7 @@ de 31).
 
 - L'outil ne comprend qu'un numéro de jour. Pour « aujourd'hui », « ce soir » et
   « demain », c'est le *prompt* système qui donne les dates, calculées par le
-  code. Les autres expressions (« dimanche », « lundi pro », « dans deux
+  code. Les autres expressions (« dimanche », « lundi pro » pour « lundi prochain », « dans deux
   semaines ») ne passent par aucun outil : le LLM calcule lui-même la date, à
   partir de celle du jour.
 - Un numéro en dehors de 1 à 31 provoque une erreur.
@@ -262,7 +344,7 @@ s'il n'y a aucun cours ce jour-là.
 **Limites.**
 
 - L'horaire fictif ne couvre que la semaine du 23 au 27.11.2026 : pour tout
-  autre jour, l'outil renvoie une liste vide.
+  autre jour, l'outil renvoie une liste vide, comme si la journée était libre.
 - Les événements d'une journée entière (jours fériés, vacances) sont ignorés :
   l'agent ne les voit pas.
 - L'outil donne un seul jour à la fois : pour trouver le prochain cours d'une
@@ -348,8 +430,8 @@ un événement qui finit à 9 h 50 ne gêne donc pas un événement qui commen
 
 **Limites.**
 
-- L'outil ne regarde que le jour du début : un créneau qui passe minuit n'est
-  pas vérifié correctement.
+- L'outil ne regarde que le jour du début : pour un créneau qui passe minuit, il
+  peut répondre « libre » alors qu'il y a un conflit le lendemain.
 - Il ne sait pas qu'une évaluation a lieu pendant le cours de sa branche : il
   signale ce cours comme un conflit. C'est le *prompt* système qui dit au LLM de
   ne pas en tenir compte.
@@ -430,7 +512,8 @@ début, l'outil garde la même durée et calcule la nouvelle fin.
 **Exemple : note n° 5**, après l'accord de l'étudiant (`o`).
 
 ```text
-update_event({"uid": "…", "debut": "2026-11-12T19:00", "fin": "2026-11-12T20:30"})
+update_event({"uid": "…", "debut": "2026-11-12T19:00",
+              "fin": "2026-11-12T20:30"})
 → {"modifie": "Entraînement de foot", "uid": "…"}
 ```
 
@@ -461,8 +544,9 @@ delete_event({"uid": "…"})
 
 Ces instructions permettent de faire tourner l'agent sur un autre ordinateur.
 Toutes les commandes se tapent dans un terminal, depuis le dossier du dépôt
-`tm`, sauf `git clone`, qui se tape dans le dossier où l'on veut ranger le
-dépôt. Elles sont les mêmes sur tous les systèmes, sauf à l'étape 2.
+`tm`, sauf l'installation de `uv` et `git clone`, qui viennent avant : `git clone` se
+tape dans le dossier où l'on veut ranger le dépôt. Elles sont les mêmes sur tous les systèmes, sauf pour ranger les clés
+(étapes 2 et 4).
 
 ### Ce qu'il faut
 
@@ -477,9 +561,16 @@ dépôt. Elles sont les mêmes sur tous les systèmes, sauf à l'étape 2.
   curl -LsSf https://astral.sh/uv/install.sh | sh
   ```
 
-- Git et un accès au dépôt privé `thiagoldz/tm` sur GitHub.
+  Ouvrir ensuite un nouveau terminal : l'ancien ne connaît pas encore la commande
+  `uv`.
+
+- Git, un accès au dépôt privé `thiagoldz/tm` sur GitHub et une clé SSH enregistrée
+  dans son compte GitHub, que la commande `git clone` ci-dessous utilise.
 - Une clé de l'API d'OpenAI, sur un compte qui a un peu de crédit : une note
   a coûté au plus un millième de dollar lors de mes tests.
+- Pour écrire à l'agent depuis un téléphone (facultatif) : l'application Telegram
+  et un compte Telegram. Sans eux, l'agent fonctionne entièrement dans le
+  terminal.
 
 ### Installer (une seule fois)
 
@@ -493,9 +584,9 @@ uv pip install -r code/requirements.txt
 ```
 
 `uv venv` crée un environnement Python propre au projet (le dossier `.venv`),
-puis la dernière commande y installe les quatre bibliothèques de l'agent,
+puis la dernière commande y installe les cinq bibliothèques de l'agent,
 listées avec leur version dans `code/requirements.txt` : `openai`, `caldav`,
-`icalendar` et `radicale`.
+`icalendar`, `radicale` et `requests`.
 
 **2. Donner la clé de l'API à l'agent.** L'agent lit la clé dans la variable
 d'environnement `OPENAI_API_KEY`. Sans elle, il s'arrête avec le message
@@ -513,7 +604,7 @@ la commande, ni affichée, ni écrite dans un fichier du dépôt. `-U` remplace 
 clé si elle est déjà rangée. On la retrouve grâce aux deux noms
 `tm-openai` et `tm-mac`. La saisie cachée de macOS (`-w` sans rien après) ne
 convient pas : elle ne garde que les 128 premiers caractères, alors qu'une clé
-d'OpenAI en compte environ 165. Le 09.12.2026, elle m'a valu une erreur
+d'OpenAI en compte environ 165. Le 09.12.2026, cette saisie m'a valu une erreur
 « Incorrect API key ».
 
 Une fois la clé rangée, vider le presse-papiers :
@@ -565,6 +656,63 @@ Radicale est en anglais :
 - coller cette adresse à la place de celle de la ligne `URL = ...` du fichier
   `code/outils/agenda.py`.
 
+**4. Relier l'agent à Telegram** (facultatif). Il faut créer un bot, puis donner
+deux valeurs à l'agent : le *token* du bot, qui lui sert de mot de passe (rien à voir
+avec les *tokens* de texte du LLM), et le
+`chat_id`, qui dit à quelle conversation l'agent doit répondre. Comme pour la clé
+d'OpenAI, l'agent les lit dans des variables d'environnement, `TELEGRAM_BOT_TOKEN`
+et `TELEGRAM_CHAT_ID`.
+
+*Créer le bot.* Dans Telegram, les bots se créent en écrivant à un autre bot,
+`@BotFather` :
+
+- lui envoyer `/newbot`, puis choisir un nom (le mien s'appelle « Agenda TM ») et
+  un nom d'utilisateur, qui doit se terminer par `bot` ;
+- BotFather répond avec le *token*, de la forme `123456789:AAH…`. Il faut le
+  garder secret : celui qui le possède contrôle le bot. S'il a fuité, la commande
+  `/token` de BotFather permet d'en créer un nouveau ;
+- envoyer `/setjoingroups`, choisir le bot, puis « Disable » : personne ne pourra
+  l'ajouter à un groupe.
+
+*Ranger le token sous macOS.* La méthode est la même que pour la clé d'OpenAI :
+copier le *token*, puis taper :
+
+```bash
+security add-generic-password -U -s tm-telegram -a tm-mac -w "$(pbpaste)"
+```
+
+Vider ensuite le presse-papiers, puis demander au Terminal de placer le *token*
+dans la variable à chaque ouverture :
+
+```bash
+pbcopy < /dev/null
+echo 'export TELEGRAM_BOT_TOKEN="$(security find-generic-password -s tm-telegram -a tm-mac -w)"' >> ~/.zshrc
+```
+
+*Ranger le token sous Linux ou WSL.* Les deux possibilités décrites pour la clé
+d'OpenAI valent aussi ici, avec le nom `TELEGRAM_BOT_TOKEN` : `read -rs` puis
+`export` dans chaque nouveau terminal, ou une ligne
+`export TELEGRAM_BOT_TOKEN="…"` à la fin de `~/.bashrc`.
+
+*Trouver son `chat_id`.* Sur le téléphone, ouvrir la conversation avec le bot et
+appuyer sur « Démarrer » : Telegram envoie alors au bot le message `/start`, que
+l'agent ne prendra pas pour une note. Demander ensuite à Telegram ce que le bot a
+reçu, dans un nouveau terminal :
+
+```bash
+curl -s "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/getUpdates"
+```
+
+Dans la réponse, le `chat_id` est le nombre qui suit `"chat":{"id":`. Si la liste
+est vide (`"result":[]`), envoyer `/start` au bot et recommencer.
+Ajouter ensuite la ligne suivante, avec ce nombre à la place de `123456789`, à la
+fin de `~/.zshrc` (macOS) ou de `~/.bashrc` (Linux et WSL), puis ouvrir un nouveau
+terminal :
+
+```bash
+export TELEGRAM_CHAT_ID="123456789"
+```
+
 ### Utiliser l'agent
 
 **1. Lancer Radicale** dans un terminal à part, et le laisser tourner
@@ -581,8 +729,8 @@ authentication is selected » est normal : il vient du réglage sans mot de pas
 décrit dans la section « Radicale et CalDAV ». Pour arrêter Radicale, appuyer en
 même temps sur `Ctrl` et `C`.
 
-**2. Remettre l'agenda dans l'état de départ** (facultatif), dans un autre
-onglet :
+**2. Remettre l'agenda dans l'état de départ** (facultatif, mais nécessaire pour
+l'exemple de l'étape 3), dans un autre onglet :
 
 ```bash
 uv run python code/agent/etat-depart.py
@@ -609,7 +757,26 @@ Le moment sert de « maintenant » à l'agent : c'est par rapport à ce moment
 sans note ni moment, l'agent traite la
 note n° 6 de la situation concrète (« commentaires composés de français
 jeudi 27 »), écrite le jeudi 12.11 à 9 h 52. Avec une note mais sans
-moment, l'agent prend ce même jeudi 12.11 à 9 h 52 comme « maintenant ».
+moment, l'agent prend ce même jeudi 12.11 à 9 h 52 comme « maintenant ».
+
+**4. Ou lancer l'agent sur Telegram**, pour lui écrire depuis le téléphone.
+Radicale doit tourner, comme à l'étape 1 :
+
+```bash
+uv run python code/agent/telegram.py 2026-11-09T12:40
+```
+
+Le bot envoie « Agent prêt. Envoie-moi une note. » sur le téléphone. On lui écrit
+alors une note, par exemple « lundi 24, maths éval » (la note n° 2, écrite le lundi
+09.11 à 12 h 40), et on répond à ses questions dans la conversation. Le bouton
+« Terminer », ou le message « fin », termine la conversation ; on peut ensuite
+envoyer une nouvelle note. Le programme tourne jusqu'à ce qu'on l'arrête avec
+`Ctrl` et `C`.
+
+Ici, la note ne figure pas dans la commande, seulement le moment, qui vaut pour
+toutes les notes reçues. Sans moment, l'agent prend l'heure d'envoi de chaque
+message : c'est le réglage prévu pour l'usage réel, mais l'horaire fictif ne couvre
+que la semaine du 23 au 27.11.2026.
 
 ### Ce qui s'affiche
 
@@ -617,18 +784,44 @@ moment, l'agent prend ce même jeudi 12.11 à 9 h 52 comme « maintenant ».
 | -------------- | -------------------- |
 | `[tour 1] … tokens en entrée, … en sortie` | Un appel au LLM, avec sa taille |
 | `[outil] check_conflicts({…}) → […]` | Un outil appelé par le LLM, avec ses arguments et son résultat |
-| `>>> L'agent veut SUPPRIMER « … ».` puis `>>> D'accord ? (o/n)` | Une écriture qui attend l'accord (CRÉER, MODIFIER ou SUPPRIMER) : taper `o` pour accepter, autre chose pour refuser |
+| `>>> L'agent veut SUPPRIMER « … » le …, de … à ….` puis `>>> D'accord ?` et `Toi (o = Oui, n = Non) :` | Une écriture qui attend l'accord (CRÉER, MODIFIER ou SUPPRIMER ; MODIFIER ajoute ce qui change) : taper `o` pour accepter, autre chose pour refuser |
 | `[outil] delete_event({…}) → Refusé par l'étudiant : rien n'a été écrit dans l'agenda.` | Après un refus : l'agenda n'a pas changé, et le LLM reçoit ce message |
-| `Agent : …` puis `Toi (Entrée = fin) :` | La réponse de l'agent : on peut lui répondre, ou appuyer sur Entrée pour finir |
+| `Agent : …` puis `Toi (fin = Terminer) :` | La réponse de l'agent : on peut lui répondre, ou taper `fin` (ou seulement Entrée) pour finir |
 | `Arrêt : trop de tours.` | Le LLM a été appelé douze fois sans finir : le code arrête l'agent |
 | `[total] … tokens en entrée + … en sortie`, puis le prix en dollars | La taille et le prix de toute la conversation |
 
+Avec `telegram.py`, les questions de l'agent s'affichent sur le téléphone. Le
+terminal montre toujours les appels au LLM et aux outils, avec quelques lignes en
+plus :
+
+| Ligne affichée | Ce qu'elle veut dire |
+| -------------- | -------------------- |
+| `[telegram] en attente des notes` | Le programme est prêt |
+| `[telegram] note : … (écrite le …)` | Une note reçue, avec le moment que l'agent prend comme « maintenant » |
+| `[telegram] réponse : …` | Ma réponse à une question, tapée ou donnée par un bouton |
+| `[telegram] ignoré : chat_id … inconnu` | Quelqu'un d'autre a écrit au bot : son message n'est pas traité |
+| `[telegram] ignoré : « … », envoyé avant la question` ou `bouton « … » d'une ancienne question` | Une réponse qui ne concerne pas la question en cours : elle ne compte pas |
+| `[telegram] pas de réponse (…), nouvel essai dans 5 s` | Telegram est injoignable, par exemple sans Internet, ou refuse le *token* : le programme réessaie tout seul |
+| `[openai] pas de réponse du LLM (…)` | OpenAI est injoignable ou refuse la clé : la note est abandonnée, le bot le dit, et le programme attend la note suivante |
+
 ### Limites de cette version
 
+- Au 19.12.2026, l'installation n'a été testée que sous macOS, pas encore sous Linux
+  ni sous WSL.
 - L'adresse du calendrier est écrite dans le code : il faut la changer à la
   main dans `code/outils/agenda.py` (étape 3 de l'installation).
-- L'agent traite une seule note par lancement, avec une date fictive (le moment
-  donné en ligne de commande) et l'horaire fictif de la semaine du 23 au
-  27.11.2026.
-- Il n'y a pas encore de fenêtre de discussion : tout se passe dans le
-  Terminal.
+- L'agent travaille avec une date fictive (le moment donné en ligne de commande)
+  et l'horaire fictif de la semaine du 23 au 27.11.2026.
+- Dans le terminal, il traite une seule note par lancement. Sur Telegram, il les
+  traite l'une après l'autre et ne garde aucun souvenir des notes précédentes. Il
+  faut finir une conversation avant d'envoyer une nouvelle note : sinon, elle est
+  prise pour une réponse, ou ignorée si elle précède la question.
+- Sur Telegram, il ne lit que le texte : les photos et les messages vocaux sont
+  ignorés.
+- L'agent ne répond que si mon Mac est allumé et connecté à Internet, et le programme
+  lancé. Pendant une coupure, le bot ne peut pas prévenir, puisque c'est le programme
+  qui écrit à sa place ; au retour du réseau, il le signale si un message est arrivé
+  entre-temps. Telegram garde les messages non lus 24 heures au plus
+  {cite}`telegram_bot_api` : une note plus ancienne est perdue pour l'agent. Si
+  plusieurs notes attendent, il traite la première et signale les autres comme non
+  prises en compte : il faut les renvoyer.
