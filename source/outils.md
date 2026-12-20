@@ -574,7 +574,12 @@ tape dans le dossier où l'on veut ranger le dépôt. Elles sont les mêmes sur 
 
 ### Installer (une seule fois)
 
-**1. Récupérer le dépôt et installer les bibliothèques.**
+L'installation compte quatre étapes ; la dernière est facultative. Quand une étape
+dépend du système, ne suivre que la partie du sien : macOS, ou Linux et WSL.
+
+#### Étape 1 : récupérer le dépôt et les bibliothèques
+
+Taper ces commandes l'une après l'autre :
 
 ```bash
 git clone git@github.com:thiagoldz/tm.git
@@ -583,200 +588,283 @@ uv venv --python 3.14
 uv pip install -r code/requirements.txt
 ```
 
-`uv venv` crée un environnement Python propre au projet (le dossier `.venv`),
-puis la dernière commande y installe les cinq bibliothèques de l'agent,
-listées avec leur version dans `code/requirements.txt` : `openai`, `caldav`,
-`icalendar`, `radicale` et `requests`.
+`uv venv` crée un environnement Python propre au projet (le dossier `.venv`).
+La dernière commande y installe les cinq bibliothèques de l'agent, listées avec
+leur version dans `code/requirements.txt` : `openai`, `caldav`, `icalendar`,
+`radicale` et `requests`.
 
-**2. Donner la clé de l'API à l'agent.** L'agent lit la clé dans la variable
-d'environnement `OPENAI_API_KEY`. Sans elle, il s'arrête avec le message
-« Clé absente ».
+#### Étape 2 : donner la clé d'OpenAI à l'agent
 
-*Sous macOS.* Ranger la clé dans le trousseau de macOS : copier la clé (depuis
-le site d'OpenAI ou une copie de secours), puis taper :
+L'agent lit la clé dans la variable d'environnement `OPENAI_API_KEY`. Sans elle, il
+s'arrête avec le message « Clé absente ».
 
-```bash
-security add-generic-password -U -s tm-openai -a tm-mac -w "$(pbpaste)"
-```
+##### Étape 2, sous macOS
 
-`"$(pbpaste)"` colle le contenu du presse-papiers : la clé n'est ni tapée dans
-la commande, ni affichée, ni écrite dans un fichier du dépôt. `-U` remplace la
-clé si elle est déjà rangée. On la retrouve grâce aux deux noms
-`tm-openai` et `tm-mac`. La saisie cachée de macOS (`-w` sans rien après) ne
-convient pas : elle ne garde que les 128 premiers caractères, alors qu'une clé
-d'OpenAI en compte environ 165. Le 09.12.2026, cette saisie m'a valu une erreur
-« Incorrect API key ».
+La clé est rangée dans le trousseau de macOS, et chaque nouveau terminal la lit.
 
-Une fois la clé rangée, vider le presse-papiers :
+1. Copier la clé, depuis le site d'OpenAI ou une copie de secours.
+2. La ranger dans le trousseau :
 
-```bash
-pbcopy < /dev/null
-```
+   ```bash
+   security add-generic-password -U -s tm-openai \
+     -a tm-mac -w "$(pbpaste)"
+   ```
 
-Enfin, demander au Terminal de placer la clé dans la variable à chaque
-ouverture, puis ouvrir un nouveau terminal :
+3. Vider le presse-papiers :
 
-```bash
-echo 'export OPENAI_API_KEY="$(security find-generic-password -s tm-openai -a tm-mac -w)"' >> ~/.zshrc
-```
+   ```bash
+   pbcopy < /dev/null
+   ```
 
-*Sous Linux ou WSL.* Deux possibilités :
+4. Demander au Terminal de lire la clé à chaque ouverture (une seule ligne) :
 
-- **à chaque fois** : taper `read -rs OPENAI_API_KEY`, coller la clé (rien ne
-  s'affiche), appuyer sur Entrée, puis taper `export OPENAI_API_KEY`. La clé
-  n'est écrite nulle part, mais il faut le refaire dans chaque nouveau terminal
-  où l'on lance l'agent ;
-- **une fois pour toutes** : ajouter la ligne `export OPENAI_API_KEY="…"`, avec
-  la clé entre les guillemets, à la fin du fichier `~/.bashrc`, puis ouvrir un
-  nouveau terminal. C'est plus pratique, mais la clé est alors écrite en clair
-  dans ce fichier.
+   ```bash
+   echo 'export OPENAI_API_KEY="$(security find-generic-password -s tm-openai -a tm-mac -w)"' >> ~/.zshrc
+   ```
 
-Pour vérifier, sur tous les systèmes, que la variable est remplie (la clé ne
-s'affiche pas) :
+5. Ouvrir un nouveau terminal et retourner dans le dossier `tm`.
 
-```bash
-[ -n "$OPENAI_API_KEY" ] && echo "clé présente" || echo "clé absente"
-```
+À l'action 2, `"$(pbpaste)"` colle le contenu du presse-papiers : la clé n'est ni
+tapée, ni affichée, ni écrite dans un fichier du dépôt. `-U` remplace la clé si elle
+est déjà rangée. La saisie cachée de macOS (`-w` sans rien après) ne convient pas :
+elle ne garde que les 128 premiers caractères, alors qu'une clé d'OpenAI en compte
+environ 165. Le 09.12.2026, cette saisie m'a valu une erreur « Incorrect API key ».
 
-**3. Créer le calendrier « Agenda TM ».** Lancer Radicale (étape 1 de la partie
-suivante), puis ouvrir <http://localhost:5232> dans un navigateur. La page de
-Radicale est en anglais :
+##### Étape 2, sous Linux et WSL
 
-- se connecter avec un nom d'utilisateur au choix dans « Username » et
-  n'importe quel mot de passe, puis cliquer sur « Next » : le champ du mot de passe doit
-  être rempli, mais Radicale ne le vérifie pas dans cette configuration ;
-- cliquer sur le bouton vert « + » en bas à droite (« Create a new addressbook
-  or calendar »), puis créer un calendrier de type « Calendar » avec le titre
-  « Agenda TM » ;
-- sous le calendrier, Radicale affiche deux adresses : copier la première avec
-  son bouton de copie (la seconde, « Read-only free/busy calendar », ne montre
-  que les moments occupés). Le bouton copie l'adresse complète, de la forme
-  `http://localhost:5232/<nom>/<identifiant>/`, alors que le champ n'en montre
-  que le début ;
-- coller cette adresse à la place de celle de la ligne `URL = ...` du fichier
-  `code/outils/agenda.py`.
+La clé est rangée dans `pass`, un gestionnaire de mots de passe pour le terminal. Il la
+garde chiffrée, comme le trousseau de macOS.
 
-**4. Relier l'agent à Telegram** (facultatif). Il faut créer un bot, puis donner
-deux valeurs à l'agent : le *token* du bot, qui lui sert de mot de passe (rien à voir
-avec les *tokens* de texte du LLM), et le
-`chat_id`, qui dit à quelle conversation l'agent doit répondre. Comme pour la clé
-d'OpenAI, l'agent les lit dans des variables d'environnement, `TELEGRAM_BOT_TOKEN`
-et `TELEGRAM_CHAT_ID`.
+1. Installer `pass` (sous Ubuntu) :
 
-*Créer le bot.* Dans Telegram, les bots se créent en écrivant à un autre bot,
-`@BotFather` :
+   ```bash
+   sudo apt install pass
+   ```
 
-- lui envoyer `/newbot`, puis choisir un nom (le mien s'appelle « Agenda TM ») et
-  un nom d'utilisateur, qui doit se terminer par `bot` ;
-- BotFather répond avec le *token*, de la forme `123456789:AAH…`. Il faut le
-  garder secret : celui qui le possède contrôle le bot. S'il a fuité, la commande
-  `/token` de BotFather permet d'en créer un nouveau ;
-- envoyer `/setjoingroups`, choisir le bot, puis « Disable » : personne ne pourra
-  l'ajouter à un groupe.
+2. Créer la clé de chiffrement de `pass`. La première commande indique à `gpg` le
+   terminal où demander le mot de passe : sans elle, la création échoue avec l'erreur
+   « Timeout ». Répondre `y`, puis choisir un mot de passe et le retenir.
 
-*Ranger le token sous macOS.* La méthode est la même que pour la clé d'OpenAI :
-copier le *token*, puis taper :
+   ```bash
+   export GPG_TTY=$(tty)
+   gpg --quick-generate-key agent-tm
+   ```
+
+3. Dire à `pass` de l'utiliser :
+
+   ```bash
+   pass init agent-tm
+   ```
+
+4. Copier la clé d'OpenAI, taper cette commande, puis coller la clé deux fois, avec
+   Entrée après chaque fois (rien ne s'affiche) :
+
+   ```bash
+   pass insert tm/openai
+   ```
+
+5. Dans chaque terminal où l'on lance l'agent, lire la clé. `pass` demande alors le
+   mot de passe choisi à l'action 2, et s'en souvient quelques minutes.
+
+   ```bash
+   export OPENAI_API_KEY="$(pass show tm/openai)"
+   ```
+
+`export` transmet la clé aux programmes lancés dans ce terminal : sans lui, l'agent ne
+la verrait pas. Les actions 1 à 4 se font une seule fois, la dernière dans chaque nouveau
+terminal.
+
+Pour un simple essai, on peut se passer de `pass` : taper la commande ci-dessous, coller
+la clé, puis appuyer sur Entrée. La clé n'est écrite nulle part et disparaît avec le
+terminal.
 
 ```bash
-security add-generic-password -U -s tm-telegram -a tm-mac -w "$(pbpaste)"
+read -rs OPENAI_API_KEY && export OPENAI_API_KEY
 ```
 
-Vider ensuite le presse-papiers, puis demander au Terminal de placer le *token*
-dans la variable à chaque ouverture :
+##### Étape 2, vérification
+
+Sur tous les systèmes, dans le terminal où l'on lancera l'agent :
 
 ```bash
-pbcopy < /dev/null
-echo 'export TELEGRAM_BOT_TOKEN="$(security find-generic-password -s tm-telegram -a tm-mac -w)"' >> ~/.zshrc
+[ -n "$(printenv OPENAI_API_KEY)" ] && echo "clé présente"
 ```
 
-*Ranger le token sous Linux ou WSL.* Les deux possibilités décrites pour la clé
-d'OpenAI valent aussi ici, avec le nom `TELEGRAM_BOT_TOKEN` : `read -rs` puis
-`export` dans chaque nouveau terminal, ou une ligne
-`export TELEGRAM_BOT_TOKEN="…"` à la fin de `~/.bashrc`.
+Si rien ne s'affiche, la clé manque : recommencer l'étape 2.
 
-*Trouver son `chat_id`.* Sur le téléphone, ouvrir la conversation avec le bot et
-appuyer sur « Démarrer » : Telegram envoie alors au bot le message `/start`, que
-l'agent ne prendra pas pour une note. Demander ensuite à Telegram ce que le bot a
-reçu, dans un nouveau terminal :
+#### Étape 3 : créer le calendrier « Agenda TM »
 
-```bash
-curl -s "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/getUpdates"
-```
+1. Ouvrir un deuxième terminal, aller dans le dossier `tm` et lancer Radicale :
 
-Dans la réponse, le `chat_id` est le nombre qui suit `"chat":{"id":`. Si la liste
-est vide (`"result":[]`), envoyer `/start` au bot et recommencer.
-Ajouter ensuite la ligne suivante, avec ce nombre à la place de `123456789`, à la
-fin de `~/.zshrc` (macOS) ou de `~/.bashrc` (Linux et WSL), puis ouvrir un nouveau
-terminal :
+   ```bash
+   uv run python -m radicale --config code/radicale/config
+   ```
 
-```bash
-export TELEGRAM_CHAT_ID="123456789"
-```
+2. Attendre la ligne « Radicale server ready » et laisser ce terminal ouvert.
+3. Ouvrir <http://localhost:5232> dans un navigateur. La page est en anglais.
+4. Se connecter : un nom au choix dans « Username », n'importe quel mot de passe, puis
+   « Next ». Le mot de passe doit être rempli, mais Radicale ne le vérifie pas dans
+   cette configuration.
+5. Cliquer sur le bouton vert « + » en bas à droite (« Create a new addressbook or
+   calendar ») et créer un calendrier de type « Calendar », avec le titre
+   « Agenda TM ».
+6. Sous le calendrier, copier la première des deux adresses avec son bouton de copie.
+   Elle a la forme `http://localhost:5232/<nom>/<identifiant>/`. La seconde,
+   « Read-only free/busy calendar », ne convient pas : elle ne montre que les moments
+   occupés.
+7. Ouvrir le fichier `code/outils/agenda.py`, remplacer l'adresse de la ligne
+   `URL = "…"` par celle qui vient d'être copiée, puis enregistrer.
+
+Si l'adresse est fausse, l'erreur « 404 Not Found » s'affiche au moment de s'en servir.
+
+#### Étape 4 : relier l'agent à Telegram (facultatif)
+
+L'agent a besoin de deux valeurs : le *token* du bot, qui lui sert de mot de passe
+(rien à voir avec les *tokens* de texte du LLM), et le `chat_id`, qui dit à quelle
+conversation il doit répondre. Il les lit dans les variables d'environnement
+`TELEGRAM_BOT_TOKEN` et `TELEGRAM_CHAT_ID`.
+
+##### Étape 4, créer le bot
+
+Dans Telegram, les bots se créent en écrivant à un autre bot, `@BotFather`.
+
+1. Lui envoyer `/newbot`, puis choisir un nom (le mien s'appelle « Agenda TM ») et un
+   nom d'utilisateur, qui doit se terminer par `bot`.
+2. BotFather répond avec le *token*, de la forme `123456789:AAH…`. Le garder secret :
+   celui qui le possède contrôle le bot. S'il a fuité, la commande `/token` permet d'en
+   créer un nouveau.
+3. Envoyer `/setjoingroups`, choisir le bot, puis « Disable » : personne ne pourra
+   l'ajouter à un groupe.
+
+##### Étape 4, donner le *token* sous macOS
+
+1. Copier le *token*, puis le ranger dans le trousseau :
+
+   ```bash
+   security add-generic-password -U -s tm-telegram \
+     -a tm-mac -w "$(pbpaste)"
+   ```
+
+2. Vider le presse-papiers :
+
+   ```bash
+   pbcopy < /dev/null
+   ```
+
+3. Demander au Terminal de le lire à chaque ouverture (une seule ligne) :
+
+   ```bash
+   echo 'export TELEGRAM_BOT_TOKEN="$(security find-generic-password -s tm-telegram -a tm-mac -w)"' >> ~/.zshrc
+   ```
+
+4. Ouvrir un nouveau terminal et retourner dans le dossier `tm`.
+
+##### Étape 4, donner le *token* sous Linux et WSL
+
+1. Copier le *token*, puis le ranger dans `pass`, en le collant deux fois :
+
+   ```bash
+   pass insert tm/telegram
+   ```
+
+2. Dans chaque terminal où l'on lance l'agent, le lire :
+
+   ```bash
+   export TELEGRAM_BOT_TOKEN="$(pass show tm/telegram)"
+   ```
+
+##### Étape 4, trouver et donner le `chat_id`
+
+1. Sur le téléphone, ouvrir la conversation avec le bot et appuyer sur « Démarrer ».
+   Telegram envoie alors au bot le message `/start`, que l'agent ne prendra pas pour
+   une note.
+2. Dans le terminal qui a le *token*, demander à Telegram ce que le bot a reçu :
+
+   ```bash
+   curl -s "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/getUpdates"
+   ```
+
+3. Dans la réponse, repérer le nombre qui suit `"chat":{"id":` : c'est le `chat_id`.
+   Si la liste est vide (`"result":[]`), envoyer `/start` au bot et recommencer.
+4. Donner ce nombre à l'agent, à la place de `123456789` :
+
+   ```bash
+   export TELEGRAM_CHAT_ID="123456789"
+   ```
+
+5. Pour ne pas le redonner à chaque fois, ajouter cette même ligne à la fin de
+   `~/.zshrc` (macOS) ou de `~/.bashrc` (Linux et WSL). Le `chat_id` n'est pas un mot de
+   passe : il peut être écrit en clair.
 
 ### Utiliser l'agent
 
-**1. Lancer Radicale** dans un terminal à part, et le laisser tourner
-pendant toute l'utilisation de l'agent :
+L'agent a besoin de deux terminaux, tous deux dans le dossier `tm` : un pour Radicale,
+un pour l'agent. Sous Linux et WSL, le second est celui où l'on a donné la clé.
+
+#### Étape 1 : lancer Radicale
+
+Dans le premier terminal, sauf si Radicale tourne déjà depuis l'installation :
 
 ```bash
 uv run python -m radicale --config code/radicale/config
 ```
 
-Au lancement, Radicale affiche beaucoup de lignes sur ses réglages ; il est
-prêt quand s'affiche « Radicale server ready ». Ensuite, il ajoute quelques
-lignes chaque fois que l'agent lit ou écrit dans l'agenda. L'avertissement « No user
-authentication is selected » est normal : il vient du réglage sans mot de passe
-décrit dans la section « Radicale et CalDAV ». Pour arrêter Radicale, appuyer en
-même temps sur `Ctrl` et `C`.
+Radicale affiche beaucoup de lignes sur ses réglages ; il est prêt quand s'affiche
+« Radicale server ready ». Le laisser tourner pendant toute l'utilisation de l'agent. Il
+ajoute quelques lignes chaque fois que l'agent lit ou écrit dans l'agenda.
+L'avertissement « No user authentication is selected » est normal : il vient du réglage
+sans mot de passe décrit dans la section « Radicale et CalDAV ». Pour arrêter Radicale,
+appuyer en même temps sur `Ctrl` et `C`.
 
-**2. Remettre l'agenda dans l'état de départ** (facultatif, mais nécessaire pour
-l'exemple de l'étape 3), dans un autre onglet :
+#### Étape 2 : préparer l'agenda de test
+
+Cette étape est facultative, mais nécessaire pour l'exemple de l'étape 3. Dans le
+second terminal :
 
 ```bash
 uv run python code/agent/etat-depart.py
 ```
 
-Ce script prépare les tests de la situation concrète. **Attention :** il
-supprime tous les événements de novembre 2026 dans « Agenda TM », sans
-demander d'accord, puis crée les deux entraînements de foot (mardi 10.11 et
-jeudi 12.11, de 18 h à 19 h 30) et l'anniversaire de Léo (dimanche 15.11, de
-14 h à 18 h).
+**Attention :** ce script supprime tous les événements de novembre 2026 dans
+« Agenda TM », sans demander d'accord. Il crée ensuite les événements de départ de la
+situation concrète : deux entraînements de foot (mardi 10.11 et jeudi 12.11, de 18 h à
+19 h 30) et l'anniversaire de Léo (dimanche 15.11, de 14 h à 18 h).
 
-**3. Lancer l'agent** avec une note, puis le moment où elle a été écrite, au
-format `AAAA-MM-JJTHH:MM` :
+#### Étape 3 : lancer l'agent dans le terminal
+
+Donner la note, puis le moment où elle a été écrite, au format `AAAA-MM-JJTHH:MM` :
 
 ```bash
 uv run python code/agent/agent.py "lanniv est annulé" 2026-11-15T11:00
 ```
 
-Cet exemple est la note n° 10 de la situation concrète, écrite le dimanche
-15.11 à 11 h. Lors de mon test du 13.12.2026, l'agent a trouvé l'anniversaire
-de Léo, créé par l'étape 2, et a demandé mon accord pour le supprimer.
+Cet exemple est la note n° 10 de la situation concrète, écrite le dimanche 15.11 à
+11 h. Lors de mes tests, l'agent a trouvé l'anniversaire de Léo, créé à l'étape 2, et a
+demandé mon accord pour le supprimer. Taper `o` pour accepter, puis `fin` pour terminer.
 
-Le moment sert de « maintenant » à l'agent : c'est par rapport à ce moment qu'il interprète « demain » ou « le 24 ». Lancé
-sans note ni moment, l'agent traite la
-note n° 6 de la situation concrète (« commentaires composés de français
-jeudi 27 »), écrite le jeudi 12.11 à 9 h 52. Avec une note mais sans
-moment, l'agent prend ce même jeudi 12.11 à 9 h 52 comme « maintenant ».
+Le moment sert de « maintenant » à l'agent : c'est par rapport à lui qu'il interprète
+« demain » ou « le 24 ». Sans moment, l'agent prend le jeudi 12.11.2026 à 9 h 52. Sans
+note ni moment, il traite la note n° 6, écrite à ce moment-là (« commentaires composés
+de français jeudi 27 »).
 
-**4. Ou lancer l'agent sur Telegram**, pour lui écrire depuis le téléphone.
-Radicale doit tourner, comme à l'étape 1 :
+#### Étape 4 : ou lancer l'agent sur Telegram
+
+Radicale doit tourner, comme à l'étape 1. Donner seulement le moment, qui vaut pour
+toutes les notes reçues :
 
 ```bash
 uv run python code/agent/telegram.py 2026-11-09T12:40
 ```
 
-Le bot envoie « Agent prêt. Envoie-moi une note. » sur le téléphone. On lui écrit
-alors une note, par exemple « lundi 24, maths éval » (la note n° 2, écrite le lundi
-09.11 à 12 h 40), et on répond à ses questions dans la conversation. Le bouton
-« Terminer », ou le message « fin », termine la conversation ; on peut ensuite
-envoyer une nouvelle note. Le programme tourne jusqu'à ce qu'on l'arrête avec
-`Ctrl` et `C`.
+1. Le bot envoie « Agent prêt. Envoie-moi une note. » sur le téléphone.
+2. Lui écrire une note, par exemple « lundi 24, maths éval » (la note n° 2, écrite le
+   lundi 09.11 à 12 h 40), et répondre à ses questions dans la conversation.
+3. Terminer avec le bouton « Terminer » ou le message « fin ». On peut ensuite envoyer
+   une nouvelle note.
+4. Arrêter le programme avec `Ctrl` et `C` dans le terminal.
 
-Ici, la note ne figure pas dans la commande, seulement le moment, qui vaut pour
-toutes les notes reçues. Sans moment, l'agent prend l'heure d'envoi de chaque
-message : c'est le réglage prévu pour l'usage réel, mais l'horaire fictif ne couvre
-que la semaine du 23 au 27.11.2026.
+Sans moment, l'agent prend l'heure d'envoi de chaque message : c'est le réglage prévu
+pour l'usage réel, mais l'horaire fictif ne couvre que la semaine du 23 au 27.11.2026.
 
 ### Ce qui s'affiche
 
@@ -806,8 +894,8 @@ plus :
 
 ### Limites de cette version
 
-- Au 19.12.2026, l'installation n'a été testée que sous macOS, pas encore sous Linux
-  ni sous WSL.
+- Au 19.12.2026, l'installation est testée sous macOS et sous Linux (Ubuntu 26.10, dans
+  une machine virtuelle ; l'agent dans le terminal, sans Telegram), pas encore sous WSL.
 - L'adresse du calendrier est écrite dans le code : il faut la changer à la
   main dans `code/outils/agenda.py` (étape 3 de l'installation).
 - L'agent travaille avec une date fictive (le moment donné en ligne de commande)
