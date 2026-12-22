@@ -8,8 +8,8 @@ l'agenda), puis renvoie le résultat au LLM. Ce chapitre présente
 d'abord les technologies sur lesquelles reposent les outils, puis documente
 chaque outil, et explique enfin comment installer et lancer l'agent. La boucle
 complète de l'agent (il appelle le LLM, lance l'outil demandé, puis recommence)
-sera décrite dans le chapitre {doc}`architecture`, et le partage du travail entre
-le LLM et le code sera justifié dans le chapitre
+sera décrite dans le chapitre {doc}`architecture`. Le choix de ces technologies et le
+partage du travail entre le LLM et le code sont justifiés dans le chapitre
 {doc}`choix`.
 
 ## Fonctionnement des outils
@@ -28,7 +28,7 @@ Telegram, seule change la façon de parler à l'étudiant.
 
 | Outil             | Ce qu'il fait                                                 | Données utilisées          | Modifie l'agenda ? |
 | ----------------- | ------------------------------------------------------------- | -------------------------- | ------------------ |
-| `resolve_date`    | Trouve la date exacte d'un jour donné par son numéro (« le 27 ») | aucune (calcul)            | non                |
+| `resolve_date`    | Trouve la date exacte d'un jour (« le 27 », « le 22 janvier ») ou d'une durée (« dans trois semaines ») | aucune (calcul)            | non                |
 | `get_timetable`   | Donne les cours d'un jour                                     | horaire `.ics`             | non                |
 | `list_events`     | Donne les événements entre deux moments                       | Radicale                   | non                |
 | `check_conflicts` | Donne les cours et les événements qui chevauchent un créneau  | horaire `.ics` et Radicale | non                |
@@ -46,7 +46,8 @@ appelé *function calling* {cite}`openai_function_calling`) qui lui permet
 d'agir, en quatre étapes :
 
 1. Le code envoie au LLM la note de l'étudiant, une consigne générale (le
-   *prompt* système, qui donne aussi la date et l'heure de la note) et la
+   *prompt* système, qui donne aussi la date et l'heure de la note, avec un
+   calendrier des 14 jours suivants) et la
    description de chaque outil : son nom, ce qu'il fait et les paramètres qu'il
    attend. Ces descriptions se trouvent dans le fichier
    `code/agent/descriptions.py` ; le LLM ne voit jamais le code des outils.
@@ -244,16 +245,6 @@ Telegram les a gardés, puis les a tous donnés au retour du réseau, et le prog
 les a pris pour des réponses aux questions suivantes. Un ancien « Oui » aurait
 ainsi pu accepter une écriture que je n'avais pas encore vue.
 
-### Pourquoi ces outils
-
-```{admonition} À rédiger par Thiago
-:class: warning
-
-Ma réflexion personnelle : pourquoi j'ai choisi ces outils et ces technologies
-(l'API d'OpenAI, Radicale et CalDAV, l'horaire en `.ics`, la confirmation
-avant écriture), et ce que j'ai essayé ou écarté.
-```
-
 ## Documentation des outils
 
 Chaque outil est une fonction Python du dossier `code/outils/`. Le LLM n'en
@@ -281,7 +272,7 @@ notes rapides pour l'agent, numérotées de 1 à 11. Certaines viennent de mon
 propre agenda, recopiées mot pour mot, sauf le jour des notes n° 2 et n° 6 : je l'ai
 faussé exprès, pour voir si l'agent le remarque. Les autres sont inventées pour
 tester d'autres cas (conflit, modification, suppression). J'ai utilisé les notes
-n° 2, n° 5 et n° 10 lors de mes tests du 13.12.2026.
+n° 2, n° 5 et n° 10 lors de mes tests du 13.12.2026, puis de nouveau le 21.12.2026.
 
 Les appels sont reconstitués à partir du code et de mon journal de travail, et
 les uid sont raccourcis (`…`).
@@ -291,30 +282,37 @@ se relire, et l'agent doit comprendre quand même.
 
 ### `resolve_date`
 
-**Rôle.** Trouver la date exacte d'un jour donné seulement par son numéro,
-comme « le 24 ». Le LLM n'a ainsi pas à calculer lui-même la date d'un numéro
-de jour.
+**Rôle.** Trouver la date exacte d'un jour donné par son numéro, avec ou sans
+mois (« le 24 », « le 22 janvier »), ou par une durée (« dans trois semaines »).
+Le LLM n'a ainsi pas à calculer lui-même la date.
 
-**Paramètre donné par le LLM.**
+**Paramètres donnés par le LLM.** Soit `numero`, avec ou sans `mois`, soit
+`dans_jours`.
 
 - `numero` (nombre entier de 1 à 31) : le numéro du jour dans le mois.
+- `mois` (nombre entier de 1 à 12, facultatif) : le mois, si la note le nomme.
+- `dans_jours` (nombre entier) : la durée à partir d'aujourd'hui, en jours.
 
 La date du jour n'est pas donnée par le LLM : c'est le code qui fournit la date
 où la note a été écrite.
 
-**Résultat.** Le prochain jour qui porte ce numéro, aujourd'hui compris, avec
-son jour de la semaine : `{"date": "AAAA-MM-JJ", "jour": "mardi"}`. Si ce numéro est déjà passé dans le mois en cours, l'outil cherche dans le
+**Résultat.** Le prochain jour qui convient, aujourd'hui compris, avec
+son jour de la semaine : `{"date": "AAAA-MM-JJ", "jour": "mardi"}`. Sans mois, si ce numéro est déjà passé dans le mois en cours, l'outil cherche dans le
 mois suivant ; il saute les mois qui n'ont pas ce numéro (novembre n'a pas
-de 31).
+de 31). Avec un mois, si ce jour est déjà passé cette année, il prend l'année suivante.
 
 **Limites.**
 
-- L'outil ne comprend qu'un numéro de jour. Pour « aujourd'hui », « ce soir » et
-  « demain », c'est le *prompt* système qui donne les dates, calculées par le
-  code. Les autres expressions (« dimanche », « lundi pro » pour « lundi prochain », « dans deux
-  semaines ») ne passent par aucun outil : le LLM calcule lui-même la date, à
-  partir de celle du jour.
-- Un numéro en dehors de 1 à 31 provoque une erreur.
+- L'outil ne comprend pas les jours de la semaine. Pour « ce soir », « demain »,
+  « dimanche » ou « lundi pro » (« lundi prochain »), le LLM lit la date dans le
+  calendrier que le code écrit dans le *prompt* système : le jour de la note et les 14
+  jours suivants.
+- Il ne connaît pas l'année : une date écrite avec son année n'est pas prévue.
+- Un numéro ou un mois impossible provoque une erreur, comme un jour qui n'existe pas
+  (« le 31 avril »).
+
+Le mois, la durée et le calendrier ont été ajoutés le 21.12.2026, après des erreurs
+décrites dans le chapitre {doc}`choix`.
 
 **Exemple : note n° 2** (« lundi 24, maths éval », écrite le lundi 09.11 à
 12 h 40).
@@ -414,7 +412,8 @@ l'agenda.
 **Paramètres donnés par le LLM.**
 
 - `debut` (moment) : le début du créneau.
-- `fin` (moment) : la fin du créneau, le même jour que le début.
+- `fin` (moment) : la fin du créneau, le même jour que le début. Pour un déplacement, elle
+  est facultative : sans elle, le code garde la durée de l'événement.
 - `ignorer_uid` (texte, facultatif) : seulement pour un déplacement, l'uid de
   l'événement qu'on déplace, pour qu'il ne soit pas compté comme un conflit
   avec lui-même.
@@ -439,7 +438,8 @@ un événement qui finit à 9 h 50 ne gêne donc pas un événement qui commen
   donne.
 
 **Exemple : note n° 5** (« le foot de demain c a 19h », écrite le mercredi
-11.11 à 19 h 30). L'agent devine d'abord une durée d'une heure :
+11.11 à 19 h 30). Lors du test du 13.12.2026, l'agent a d'abord deviné une durée d'une
+heure :
 
 ```text
 check_conflicts({"debut": "2026-11-12T19:00", "fin": "2026-11-12T20:00"})
@@ -447,13 +447,13 @@ check_conflicts({"debut": "2026-11-12T19:00", "fin": "2026-11-12T20:00"})
     "debut": "2026-11-12 18:00", "fin": "2026-11-12 19:30"}]
 ```
 
-Le seul conflit est l'entraînement lui-même. L'agent appelle alors
-`list_events` pour connaître son uid, puis vérifie de
-nouveau en ignorant l'entraînement :
+Le seul conflit est l'entraînement lui-même. L'agent a alors appelé
+`list_events` pour connaître son uid et sa vraie durée, puis il a vérifié de
+nouveau en ignorant l'entraînement. Depuis le 21.12.2026, il n'a plus à s'occuper de la
+fin, que le code calcule (ici, 20 h 30) :
 
 ```text
-check_conflicts({"debut": "2026-11-12T19:00", "fin": "2026-11-12T20:30",
-                 "ignorer_uid": "…"})
+check_conflicts({"debut": "2026-11-12T19:00", "ignorer_uid": "…"})
 → []
 ```
 
@@ -512,8 +512,7 @@ début, l'outil garde la même durée et calcule la nouvelle fin.
 **Exemple : note n° 5**, après l'accord de l'étudiant (`o`).
 
 ```text
-update_event({"uid": "…", "debut": "2026-11-12T19:00",
-              "fin": "2026-11-12T20:30"})
+update_event({"uid": "…", "debut": "2026-11-12T19:00"})
 → {"modifie": "Entraînement de foot", "uid": "…"}
 ```
 
@@ -872,7 +871,7 @@ pour l'usage réel, mais l'horaire fictif ne couvre que la semaine du 23 au 27.1
 | -------------- | -------------------- |
 | `[tour 1] … tokens en entrée, … en sortie` | Un appel au LLM, avec sa taille |
 | `[outil] check_conflicts({…}) → […]` | Un outil appelé par le LLM, avec ses arguments et son résultat |
-| `>>> L'agent veut SUPPRIMER « … » le …, de … à ….` puis `>>> D'accord ?` et `Toi (o = Oui, n = Non) :` | Une écriture qui attend l'accord (CRÉER, MODIFIER ou SUPPRIMER ; MODIFIER ajoute ce qui change) : taper `o` pour accepter, autre chose pour refuser |
+| `>>> L'agent veut SUPPRIMER « … » le …, de … à ….` puis `>>> D'accord ?` et `Toi (o = Oui, n = Non) :` | Une écriture qui attend l'accord (CRÉER, MODIFIER ou SUPPRIMER ; MODIFIER ajoute ce qui change) : taper `o` pour accepter, autre chose pour refuser |
 | `[outil] delete_event({…}) → Refusé par l'étudiant : rien n'a été écrit dans l'agenda.` | Après un refus : l'agenda n'a pas changé, et le LLM reçoit ce message |
 | `Agent : …` puis `Toi (fin = Terminer) :` | La réponse de l'agent : on peut lui répondre, ou taper `fin` (ou seulement Entrée) pour finir |
 | `Arrêt : trop de tours.` | Le LLM a été appelé douze fois sans finir : le code arrête l'agent |
@@ -888,7 +887,7 @@ plus :
 | `[telegram] note : … (écrite le …)` | Une note reçue, avec le moment que l'agent prend comme « maintenant » |
 | `[telegram] réponse : …` | Ma réponse à une question, tapée ou donnée par un bouton |
 | `[telegram] ignoré : chat_id … inconnu` | Quelqu'un d'autre a écrit au bot : son message n'est pas traité |
-| `[telegram] ignoré : « … », envoyé avant la question` ou `bouton « … » d'une ancienne question` | Une réponse qui ne concerne pas la question en cours : elle ne compte pas |
+| `[telegram] ignoré : « … », envoyé avant la question` ou `bouton « … » d'une ancienne question` | Une réponse qui ne concerne pas la question en cours : elle ne compte pas |
 | `[telegram] pas de réponse (…), nouvel essai dans 5 s` | Telegram est injoignable, par exemple sans Internet, ou refuse le *token* : le programme réessaie tout seul |
 | `[openai] pas de réponse du LLM (…)` | OpenAI est injoignable ou refuse la clé : la note est abandonnée, le bot le dit, et le programme attend la note suivante |
 

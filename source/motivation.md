@@ -171,7 +171,7 @@ Le tableau suivant reprend les risques de sécurité et de confidentialité de m
   - le code demande toujours l'accord avant d'écrire, en affichant le titre, la date et l'heure de l'événement
   - en place
 * - Le LLM se trompe de date (« jeudi prochain » mal compris)
-  - le programme donne au LLM la date du jour et celle du lendemain, et calcule la date qui correspond à un numéro de jour (« le 24 ») ; l'accord est demandé avec la date affichée
+  - le programme donne au LLM un calendrier du jour et des 14 jours suivants, et calcule la date qui correspond à un jour (« le 24 », « le 22 janvier ») ou à une durée (« dans trois semaines ») ; l'accord est demandé avec la date affichée
   - en partie
 * - Données personnelles envoyées à un cloud américain
   - uniquement des données fictives avec OpenAI ; les vraies données seulement avec la version souveraine, après la version intermédiaire

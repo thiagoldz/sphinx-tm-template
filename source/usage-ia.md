@@ -19,5 +19,12 @@ la langue et les formulations, et elle a cherché les sources et les chiffres
 du paragraphe sur les prix. Enfin, l'IA a relu tout le
 chapitre et corrigé la langue.
 
-Mes autres réflexions personnelles, comme la partie « Pourquoi ces outils » du
-chapitre des outils, sont écrites par moi, sans l'IA.
+Pour le chapitre « Justification des choix technologiques et architecturaux », l'IA
+a proposé un plan, que j'ai discuté avec elle, puis rédigé le texte et les tableaux
+à partir de mon code, de mon journal et de mes tests. Elle a aussi écrit les petits
+programmes des tests du 21.12.2026 et les corrections du code et du *prompt* qui ont
+suivi, et elle a trouvé et vérifié les sources. J'ai lancé tous ces tests moi-même.
+
+Les parties « Pourquoi ces outils » et « Ce que ce partage m'a appris » de ce même
+chapitre sont mes réflexions personnelles : les idées viennent de moi. L'IA en a
+corrigé la langue et les formulations, et elle a cherché les sources sur la distillation.
