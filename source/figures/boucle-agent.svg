@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="660" viewBox="0 0 960 660" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <marker id="fl-or" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/>
+    </marker>
+  </defs>
+  <rect width="960" height="660" fill="#ffffff"/>
+
+  <!-- Ligne du haut : la note, la conversation, le LLM -->
+  <rect x="20" y="30" width="180" height="76" rx="10" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+  <text x="110" y="63" text-anchor="middle" font-size="18" font-weight="bold" fill="#0c4a6e">Étudiant</text>
+  <text x="110" y="87" text-anchor="middle" font-size="15" fill="#0c4a6e">écrit une note</text>
+
+  <rect x="270" y="30" width="300" height="76" rx="10" fill="#f3f4f6" stroke="#374151" stroke-width="1.5"/>
+  <text x="420" y="63" text-anchor="middle" font-size="18" font-weight="bold" fill="#111827">Conversation (<tspan font-family="Menlo, monospace" font-size="16">messages</tspan>)</text>
+  <text x="420" y="87" text-anchor="middle" font-size="15" fill="#111827">prompt système, note, suite</text>
+
+  <rect x="740" y="30" width="200" height="76" rx="10" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+  <text x="840" y="63" text-anchor="middle" font-size="18" font-weight="bold" fill="#3b0764">Appel au LLM</text>
+  <text x="840" y="87" text-anchor="middle" font-size="15" fill="#3b0764">un appel = un tour</text>
+
+  <line x1="202" y1="68" x2="266" y2="68" stroke="#333" stroke-width="1.5" marker-end="url(#fl)"/>
+  <line x1="572" y1="68" x2="736" y2="68" stroke="#333" stroke-width="1.5" marker-end="url(#fl)"/>
+  <text x="654" y="58" text-anchor="middle" font-size="14" fill="#333">tout est envoyé,</text>
+  <text x="654" y="88" text-anchor="middle" font-size="14" fill="#333">avec les 7 descriptions</text>
+
+  <!-- La question -->
+  <line x1="840" y1="108" x2="840" y2="156" stroke="#333" stroke-width="1.5" marker-end="url(#fl)"/>
+  <rect x="300" y="160" width="640" height="46" rx="10" fill="#ffffff" stroke="#6d28d9" stroke-width="1.5"/>
+  <text x="620" y="189" text-anchor="middle" font-size="17" font-weight="bold" fill="#3b0764">Que contient la réponse du LLM ?</text>
+
+  <!-- Trois cas -->
+  <line x1="390" y1="208" x2="390" y2="282" stroke="#333" stroke-width="1.5" marker-end="url(#fl)"/>
+  <text x="400" y="240" font-size="15" fill="#333">un outil</text>
+  <text x="400" y="259" font-size="15" fill="#333">de lecture</text>
+  <line x1="610" y1="208" x2="610" y2="282" stroke="#333" stroke-width="1.5" marker-end="url(#fl)"/>
+  <text x="620" y="240" font-size="15" fill="#333">un outil</text>
+  <text x="620" y="259" font-size="15" fill="#333">d'écriture</text>
+  <line x1="840" y1="208" x2="840" y2="282" stroke="#333" stroke-width="1.5" marker-end="url(#fl)"/>
+  <text x="850" y="240" font-size="15" fill="#333">du texte</text>
+
+  <!-- Cas 1 : lecture -->
+  <rect x="300" y="286" width="180" height="76" rx="10" fill="#f3f4f6" stroke="#374151" stroke-width="1.5"/>
+  <text x="390" y="318" text-anchor="middle" font-size="16" font-weight="bold" fill="#111827">Le code le lance</text>
+  <text x="390" y="342" text-anchor="middle" font-size="14" font-family="Menlo, monospace" fill="#111827">lancer_outil</text>
+
+  <!-- Cas 2 : écriture -->
+  <rect x="505" y="286" width="210" height="76" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+  <text x="610" y="318" text-anchor="middle" font-size="16" font-weight="bold" fill="#78350f">Accord de l'étudiant ?</text>
+  <text x="610" y="342" text-anchor="middle" font-size="14" font-family="Menlo, monospace" fill="#78350f">demander_accord</text>
+
+  <line x1="555" y1="364" x2="555" y2="416" stroke="#c2410c" stroke-width="2.2" marker-end="url(#fl-or)"/>
+  <text x="545" y="394" text-anchor="end" font-size="15" fill="#78350f">« o »</text>
+  <line x1="665" y1="364" x2="665" y2="416" stroke="#333" stroke-width="1.5" marker-end="url(#fl)"/>
+  <text x="675" y="394" font-size="15" fill="#333">sinon</text>
+
+  <rect x="505" y="420" width="100" height="62" rx="10" fill="#ffffff" stroke="#c2410c" stroke-width="1.8"/>
+  <text x="555" y="446" text-anchor="middle" font-size="15" font-weight="bold" fill="#7c2d12">Agenda</text>
+  <text x="555" y="466" text-anchor="middle" font-size="15" font-weight="bold" fill="#7c2d12">modifié</text>
+  <rect x="615" y="420" width="100" height="62" rx="10" fill="#ffffff" stroke="#374151" stroke-width="1.5"/>
+  <text x="665" y="446" text-anchor="middle" font-size="15" font-weight="bold" fill="#111827">Rien n'est</text>
+  <text x="665" y="466" text-anchor="middle" font-size="15" font-weight="bold" fill="#111827">écrit</text>
+
+  <!-- Cas 3 : texte -->
+  <rect x="740" y="286" width="200" height="76" rx="10" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+  <text x="840" y="318" text-anchor="middle" font-size="16" font-weight="bold" fill="#0c4a6e">L'étudiant le lit</text>
+  <text x="840" y="342" text-anchor="middle" font-size="14" font-family="Menlo, monospace" fill="#0c4a6e">demander</text>
+
+  <line x1="785" y1="364" x2="785" y2="546" stroke="#333" stroke-width="1.5" marker-end="url(#fl)"/>
+  <text x="777" y="510" text-anchor="end" font-size="15" fill="#333">il répond</text>
+  <line x1="890" y1="364" x2="890" y2="416" stroke="#333" stroke-width="1.5" marker-end="url(#fl)"/>
+  <text x="880" y="394" text-anchor="end" font-size="15" fill="#333">« fin »</text>
+  <rect x="840" y="420" width="100" height="62" rx="31" fill="#374151"/>
+  <text x="890" y="457" text-anchor="middle" font-size="16" font-weight="bold" fill="#ffffff">Fin</text>
+
+  <!-- Ce qui revient dans la conversation -->
+  <line x1="390" y1="364" x2="390" y2="546" stroke="#333" stroke-width="1.5" marker-end="url(#fl)"/>
+  <text x="400" y="510" font-size="15" fill="#333">résultat</text>
+  <line x1="555" y1="484" x2="555" y2="546" stroke="#333" stroke-width="1.5" marker-end="url(#fl)"/>
+  <text x="547" y="516" text-anchor="end" font-size="15" fill="#333">résultat</text>
+  <line x1="665" y1="484" x2="665" y2="546" stroke="#333" stroke-width="1.5" marker-end="url(#fl)"/>
+  <text x="657" y="516" text-anchor="end" font-size="15" fill="#333">refus</text>
+
+  <rect x="300" y="550" width="520" height="50" rx="10" fill="#f3f4f6" stroke="#374151" stroke-width="1.5"/>
+  <text x="560" y="581" text-anchor="middle" font-size="16" font-weight="bold" fill="#111827">Le code l'ajoute à la conversation</text>
+
+  <!-- Retour : le tour suivant -->
+  <path d="M298,575 L240,575 L240,140 L345,140 L345,110" fill="none" stroke="#333" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="228" y="330" text-anchor="end" font-size="17" font-weight="bold" fill="#111827">Tour suivant</text>
+  <text x="228" y="354" text-anchor="end" font-size="15" fill="#374151">Après douze tours,</text>
+  <text x="228" y="374" text-anchor="end" font-size="15" fill="#374151">le code arrête l'agent.</text>
+
+  <!-- Légende -->
+  <line x1="300" y1="635" x2="340" y2="635" stroke="#c2410c" stroke-width="2.2" marker-end="url(#fl-or)"/>
+  <text x="350" y="640" font-size="14" fill="#374151">seul chemin vers une écriture dans l'agenda</text>
+</svg>

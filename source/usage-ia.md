@@ -28,3 +28,12 @@ suivi, et elle a trouvé et vérifié les sources. J'ai lancé tous ces tests mo
 Les parties « Pourquoi ces outils » et « Ce que ce partage m'a appris » de ce même
 chapitre sont mes réflexions personnelles : les idées viennent de moi. L'IA en a
 corrigé la langue et les formulations, et elle a cherché les sources sur la distillation.
+
+Pour le chapitre « Fonctionnement et architecture de l'agent », nous avons
+établi le plan à deux : j'avais fixé les trois parties et ce que chacune devait contenir,
+et l'IA les a détaillées. Elle a ensuite rédigé le texte et les tableaux et réalisé le
+schéma de la boucle à partir de mon code, de mon journal et de mon résumé du cours de
+freeCodeCamp. Pour la note suivie tour par tour, j'ai lancé l'agent moi-même et j'ai donné
+à l'IA tout ce qui s'est affiché. Elle a comparé le texte au code et essayé certains cas, comme l'arrêt
+après douze tours, avec un faux LLM. J'ai ensuite relu tout le chapitre et fait préciser
+les passages qui n'étaient pas clairs.

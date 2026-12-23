@@ -8,7 +8,7 @@ l'agenda), puis renvoie le résultat au LLM. Ce chapitre présente
 d'abord les technologies sur lesquelles reposent les outils, puis documente
 chaque outil, et explique enfin comment installer et lancer l'agent. La boucle
 complète de l'agent (il appelle le LLM, lance l'outil demandé, puis recommence)
-sera décrite dans le chapitre {doc}`architecture`. Le choix de ces technologies et le
+est décrite dans le chapitre {doc}`architecture`. Le choix de ces technologies et le
 partage du travail entre le LLM et le code sont justifiés dans le chapitre
 {doc}`choix`.
 
