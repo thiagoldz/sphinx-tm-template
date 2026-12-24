@@ -7,6 +7,13 @@ mon journal de travail et de mes tests, et elle a trouvé et vérifié les sourc
 qui s'y rapportent. J'ai relu tout le chapitre, demandé des corrections là où il
 n'était pas clair et testé moi-même les instructions d'installation.
 
+La page web qui affiche l'agenda en direct, présentée dans ce même chapitre, est mon idée :
+je voulais voir les changements de l'agent en temps réel, dans une grille semblable à celle
+d'Outlook, et pouvoir les montrer pendant une présentation. J'ai aussi choisi le style
+visuel, inspiré de celui d'Apple. L'IA a écrit tout le code de cette page (`serveur.py` et
+`semaine.html`), qui réutilise mes fonctions `list_events` et `get_timetable`, et l'a
+testé avec quatre notes sur une copie de l'agenda. J'ai ensuite essayé la page moi-même.
+
 Le chapitre « Description du problème et motivation » a été écrit d'une autre
 manière. Pour « Le problème » et « Progression du TM », l'IA s'est appuyée sur
 mon cahier des charges et m'a posé des questions : c'est à partir de mes idées

@@ -245,6 +245,59 @@ Telegram les a gardés, puis les a tous donnés au retour du réseau, et le prog
 les a pris pour des réponses aux questions suivantes. Un ancien « Oui » aurait
 ainsi pu accepter une écriture que je n'avais pas encore vue.
 
+(agenda-en-direct)=
+### L'agenda en direct dans le navigateur
+
+L'agent dit ce qu'il a fait, mais il ne le montre pas : pour vérifier une écriture, il
+fallait ouvrir l'agenda à part. Depuis le 23.12.2026, une page web affiche la semaine
+sous forme de grille, comme Outlook ou l'application Calendrier de macOS, et se met à
+jour toute seule. J'envoie une note depuis mon téléphone, je donne mon accord, et
+l'événement apparaît à l'écran environ deux secondes plus tard. La page sert donc à contrôler le
+travail de l'agent et à le montrer pendant une démonstration.
+
+```{figure} figures/agenda-en-direct.png
+:name: fig-agenda-en-direct
+:width: 100%
+
+La page pendant la semaine de l'horaire fictif. En violet, les cours ; en bleu clair, un
+événement déjà présent dans « Agenda TM » ; en bleu vif, l'événement qui vient d'être
+ajouté, annoncé aussi dans la pastille noire en haut de la page.
+```
+
+Cette page n'est pas un huitième outil : le LLM ignore qu'elle existe, et le code de
+l'agent n'a pas changé. C'est un programme séparé, dans le dossier `code/agenda-web/`,
+qui tient en deux fichiers. Le fichier `serveur.py`, en Python, lit les données ; le
+fichier `semaine.html` contient la page que le navigateur affiche. Voici le trajet d'un
+événement, de l'agent jusqu'à l'écran :
+
+1. **L'agent écrit dans Radicale**, après mon accord, avec `create_event`,
+   `update_event` ou `delete_event`.
+2. **La page demande les événements** au programme `serveur.py`, puis recommence deux
+   secondes après chaque réponse.
+3. **Le programme lit l'agenda** avec `list_events`, la même fonction que celle de
+   l'agent, et renvoie la liste à la page au format JSON. Il lit aussi les cours de
+   l'horaire fictif, avec `get_timetable`.
+4. **La page compare cette liste à la précédente**, grâce à l'uid, l'identifiant unique de
+   chaque événement. Un nouvel uid est un ajout, un uid disparu est une suppression, et un
+   même uid avec un autre titre ou une autre heure est une modification.
+5. **La page montre la différence.** L'événement ajouté ou modifié reste en bleu vif
+   pendant huit secondes, et la pastille noire décrit le dernier changement. Un clic sur
+   la pastille ouvre la semaine concernée.
+
+Interroger l'agenda toutes les deux secondes est la solution la plus simple : ni l'agent
+ni Radicale n'ont besoin de prévenir la page. Elle convient ici, car tout se passe sur le
+même ordinateur et l'agenda de test contient peu d'événements.
+
+Trois choix limitent volontairement ce que fait la page :
+
+- **Elle ne fait que lire.** Aucun bouton ne permet de modifier l'agenda : toute écriture
+  passe par l'agent et par mon accord.
+- **Elle reste sur mon Mac.** Le programme n'accepte que les connexions qui viennent de
+  l'ordinateur lui-même, comme Radicale. La page n'envoie rien à OpenAI et ne coûte donc
+  aucun *token*.
+- **Elle ne demande aucune installation supplémentaire.** Le serveur utilise le module
+  `http.server`, fourni avec Python.
+
 ## Documentation des outils
 
 Chaque outil est une fonction Python du dossier `code/outils/`. Le LLM n'en
@@ -798,7 +851,8 @@ Dans Telegram, les bots se créent en écrivant à un autre bot, `@BotFather`.
 ### Utiliser l'agent
 
 L'agent a besoin de deux terminaux, tous deux dans le dossier `tm` : un pour Radicale,
-un pour l'agent. Sous Linux et WSL, le second est celui où l'on a donné la clé.
+un pour l'agent. Sous Linux et WSL, le second est celui où l'on a donné la clé. Un
+troisième terminal peut afficher l'agenda en direct (étape 5).
 
 #### Étape 1 : lancer Radicale
 
@@ -865,6 +919,37 @@ uv run python code/agent/telegram.py 2026-11-09T12:40
 Sans moment, l'agent prend l'heure d'envoi de chaque message : c'est le réglage prévu
 pour l'usage réel, mais l'horaire fictif ne couvre que la semaine du 23 au 27.11.2026.
 
+#### Étape 5 : afficher l'agenda en direct (facultatif)
+
+La page décrite dans la section {ref}`agenda-en-direct` peut rester ouverte pendant que
+l'agent travaille. Dans un autre terminal, toujours dans le dossier `tm` :
+
+```bash
+uv run python code/agenda-web/serveur.py
+```
+
+1. Le navigateur s'ouvre sur la semaine du 23.11.2026, celle de l'horaire fictif. S'il ne
+   s'ouvre pas, aller à l'adresse que le terminal affiche après `[page]`.
+2. Vérifier que « En direct » est écrit en vert, en bas à droite.
+3. Envoyer une note à l'agent, dans le terminal ou sur Telegram, et accepter l'écriture :
+   le changement s'affiche dans la page.
+4. Changer de semaine avec les deux flèches en haut à droite, ou avec les flèches gauche
+   et droite du clavier.
+5. Arrêter le programme avec `Ctrl` et `C` dans le terminal.
+
+Pour ouvrir une autre semaine, ajouter une de ses dates. Celle-ci montre les événements
+de départ créés à l'étape 2 :
+
+```bash
+uv run python code/agenda-web/serveur.py 2026-11-09
+```
+
+Si Radicale ne tourne pas encore, ce programme le lance aussi, et l'étape 1 devient
+inutile. Dans ce cas, il l'arrête en s'arrêtant : laisser la page tourner tant que l'agent
+travaille. Une ou deux lignes « lecture impossible » peuvent apparaître au démarrage, le
+temps que Radicale soit prêt. Si la page affiche « Agenda injoignable », Radicale est
+arrêté : elle se remet à jour toute seule dès qu'il est relancé.
+
 ### Ce qui s'affiche
 
 | Ligne affichée | Ce qu'elle veut dire |
@@ -897,6 +982,9 @@ plus :
   une machine virtuelle ; l'agent dans le terminal, sans Telegram), pas encore sous WSL.
 - L'adresse du calendrier est écrite dans le code : il faut la changer à la
   main dans `code/outils/agenda.py` (étape 3 de l'installation).
+- La page de l'agenda en direct n'est testée que sous macOS. Elle n'affiche que les
+  événements du 01.08.2026 au 31.07.2027 et, comme `list_events`, elle ne sait pas lire un
+  événement d'une journée entière.
 - L'agent travaille avec une date fictive (le moment donné en ligne de commande)
   et l'horaire fictif de la semaine du 23 au 27.11.2026.
 - Dans le terminal, il traite une seule note par lancement. Sur Telegram, il les
