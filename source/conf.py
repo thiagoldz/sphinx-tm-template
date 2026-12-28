@@ -103,7 +103,7 @@ latex_elements = {
    'author': tmconfig.author,
    'title': tmconfig.title,
    'release' : tmconfig.release,
-   'releasename' : "Collège du sud, Travail de maturité",
+   'releasename' : "Collège du Sud, Travail de maturité",
    'fontpkg': '\\usepackage{times}',
    'babel': '\\usepackage[francais]{babel}',
    'preamble': r'''

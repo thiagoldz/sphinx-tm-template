@@ -1,6 +1,6 @@
 # Fonctionnement et architecture de l'agent
 
-Ce chapitre décrit comment l'agent fonctionne, de la note de l'étudiant à l'événement dans l'agenda. Il suit d'abord le trajet d'une note, présente ensuite les composants de l'agent, puis explique la boucle qui les relie, avec une note suivie du début à la fin. Les raisons de cette construction se trouvent dans le chapitre {doc}`choix` ; les outils, Telegram et l'installation sont décrits dans le chapitre {doc}`outils`. Les fichiers cités sont ceux des dossiers `code/agent/` et `code/outils/` du dépôt `tm`, et les notes numérotées sont celles de la semaine de Noah, présentée dans le chapitre {doc}`motivation`.
+Ce chapitre décrit comment l'agent fonctionne, de la note de l'étudiant à l'événement dans l'agenda. Il suit d'abord le trajet d'une note, présente ensuite les composants de l'agent, puis explique la boucle qui les relie, avec une note suivie du début à la fin. Les raisons de cette construction se trouvent dans le chapitre {doc}`choix` ; les outils, Telegram et l'installation sont décrits dans le chapitre {doc}`outils`. Les fichiers cités sont ceux des dossiers `code/agent/` et `code/outils/` du dépôt `tm`[^depot], et les notes numérotées sont celles de la section {ref}`onze-notes`.
 
 ## Vue d'ensemble
 
@@ -26,7 +26,7 @@ Le [schéma du chapitre « Les outils de l'agent »](#fig-outils-vue-ensemble)
   - la fonction `attendre_reponse` reçoit le message et vérifie qui l'envoie
 * - 2\. La conversation commence
   - la fonction `run_agent` reçoit la note et son moment
-  - la même fonction reçoit en plus `demander` (étape 5)
+  - la même fonction reçoit en plus la fonction `demander` (étape 5)
 * - 3\. Le LLM décide de la suite
   - le code appelle l'API d'OpenAI
   - identique
@@ -95,7 +95,7 @@ msg = reponse.choices[0].message
 
 Les quatre paramètres disent tout ce que le LLM reçoit : le nom du modèle, la conversation complète, les descriptions des outils et un réglage qui désactive sa réflexion (le chapitre {doc}`choix` explique pourquoi). En retour, `msg` contient soit du texte (`msg.content`), soit une ou plusieurs demandes d'outils (`msg.tool_calls`). Si le LLM donne les deux, la boucle s'occupe des outils et le texte n'est pas montré à l'étudiant.
 
-Passer à un modèle open source toucherait donc surtout cette partie du code, à condition que le fournisseur choisi accepte le même format d'appel. La boucle resterait la même ; il faudrait peut-être adapter le *prompt* système, voire ajouter des outils, si le modèle est moins performant.
+Passer à un modèle open source toucherait donc surtout cette partie du code, à condition que le fournisseur choisi accepte le même format d'appel. La boucle resterait la même ; il faudrait peut-être adapter le *prompt* système, voire ajouter des outils, si le modèle était moins performant.
 
 ### Le *prompt* système
 
@@ -110,7 +110,7 @@ La fonction `system_prompt` écrit la consigne générale que le LLM reçoit au 
 * - Rôle
   - comprendre les notes rapides d'un étudiant et répondre en français
 * - Dates
-  - ne jamais les calculer : appeler `resolve_date` ou lire le calendrier ; si aucun des deux ne convient, demander la date
+  - ne jamais les calculer : appeler l'outil `resolve_date` ou lire la liste des 14 prochains jours, écrite à la fin du *prompt* ; si aucun des deux ne convient, demander la date
 * - Heures
   - pour un nouvel événement, demander l'heure si ni la note ni l'horaire ne la donne ; pour un déplacement, laisser le code garder la durée
 * - Contradictions
@@ -118,7 +118,7 @@ La fonction `system_prompt` écrit la consigne générale que le LLM reçoit au 
 * - Conflits
   - vérifier le créneau avant de créer ou de déplacer un événement ; une évaluation pendant le cours de sa branche n'est pas un conflit
 * - Recherche d'un événement
-  - trouver son identifiant (l'uid) avec `list_events` avant de le modifier ou de le supprimer, sur les 14 prochains jours si la note ne dit pas quand il a lieu
+  - trouver son identifiant (l'uid) avec l'outil `list_events` avant de le modifier ou de le supprimer, sur les 14 prochains jours si la note ne dit pas quand il a lieu
 * - Accord
   - ne pas demander la permission, puisque le code s'en charge ; après un refus, demander ce qu'il faut changer
 ```
@@ -138,7 +138,7 @@ Il est 12:40. Calendrier des prochains jours […]
 
 ### Les outils
 
-Chaque outil existe en deux morceaux. Le premier est sa description, dans `descriptions.py` : c'est tout ce que le LLM connaît de lui. Voici celle de `get_timetable`, un peu raccourcie :
+Chaque outil existe en deux morceaux. Le premier est sa description, dans le fichier `descriptions.py` : c'est tout ce que le LLM connaît de lui. Voici celle de l'outil `get_timetable`, qui lit l'horaire de cours, un peu raccourcie :
 
 ```python
 {
@@ -155,7 +155,7 @@ Chaque outil existe en deux morceaux. Le premier est sa description, dans `descr
 }
 ```
 
-Le second morceau est la fonction Python du dossier `code/outils/`, que le LLM ne voit pas. Entre les deux, `lancer_outil` fait la traduction. Elle transforme les textes du LLM en dates Python, ajoute ce qu'il n'a pas à fournir (la date du jour et le fichier de l'horaire fictif), lance la fonction, puis renvoie le résultat sous forme de texte. Une erreur devient elle aussi un texte, que le LLM peut lire pour corriger sa demande :
+Le second morceau est la fonction Python du dossier `code/outils/`, que le LLM ne voit pas. Entre les deux, la fonction `lancer_outil` fait la traduction. Elle transforme les textes du LLM en dates Python, ajoute ce qu'il n'a pas à fournir (la date du jour et le fichier de l'horaire fictif), lance la fonction, puis renvoie le résultat sous forme de texte. Une erreur devient elle aussi un texte, que le LLM peut lire pour corriger sa demande :
 
 ```python
 >>> lancer_outil("resolve_date", {"numero": 24},
@@ -170,7 +170,7 @@ Ajouter un outil, comme la recherche de créneaux libres prévue au palier 3, de
 
 ### La mémoire
 
-L'API d'OpenAI, telle que l'agent l'utilise, ne garde rien d'un appel à l'autre : le LLM ne sait que ce que le code lui renvoie. La mémoire de l'agent est donc une simple liste Python, `messages`, envoyée en entier à chaque tour. Chaque message y porte un rôle, qui dit de qui il vient.
+L'API d'OpenAI, telle que l'agent l'utilise, ne transmet rien au LLM d'un appel à l'autre : il ne sait que ce que le code lui renvoie[^journaux]. La mémoire de l'agent est donc une simple liste Python, `messages`, envoyée en entier à chaque tour. Chaque message y porte un rôle, qui dit de qui il vient.
 
 ```{list-table} Les quatre rôles d'un message
 :header-rows: 1
@@ -199,14 +199,14 @@ L'accord de l'étudiant n'y apparaît pas. Son « o » ou son refus s'adresse 
 
 ### L'orchestration
 
-Deux fonctions relient ces composants. `run_agent` contient la boucle, décrite dans la section suivante. `lancer_outil` exécute les demandes du LLM, et c'est elle qui protège l'agenda, dès ses premières lignes :
+Deux fonctions relient ces composants. La fonction `run_agent` contient la boucle, décrite dans la section suivante. La fonction `lancer_outil` exécute les demandes du LLM, et c'est elle qui protège l'agenda, dès ses premières lignes :
 
 ```python
 if nom in OUTILS_ECRITURE and not demander_accord(nom, args, demander):
     return "Refusé par l'étudiant : rien n'a été écrit dans l'agenda."
 ```
 
-`OUTILS_ECRITURE` contient les noms des trois outils qui modifient l'agenda. Pour ceux-là, sans accord, la fonction s'arrête ici : l'appel à l'outil se trouve plus bas et n'est jamais atteint. Le LLM n'a aucun moyen de contourner ces lignes, puisqu'il ne peut agir que par `lancer_outil`.
+L'ensemble `OUTILS_ECRITURE` contient les noms des trois outils qui modifient l'agenda. Pour ceux-là, sans accord, la fonction s'arrête ici : l'appel à l'outil se trouve plus bas et n'est jamais atteint. Le LLM n'a aucun moyen de contourner ces lignes, puisqu'il ne peut agir que par `lancer_outil`.
 
 ## La boucle de l'agent
 
@@ -371,4 +371,8 @@ La boucle peut s'arrêter de trois manières.
 
 Une erreur dans un outil, en revanche, n'arrête rien : elle est renvoyée au LLM comme un résultat.
 
-La limite de douze tours compte les appels au LLM, y compris ceux qui aboutissent à une question, et non les outils. Le code ne traite pas le douzième tour à part. Si le LLM y demande une écriture et que l'étudiant l'accepte, l'événement est bien écrit, mais le LLM n'en reçoit jamais le résultat et ne peut pas le confirmer. C'est pourquoi le bot conseille alors de regarder l'agenda. De même, une réponse donnée à une question du douzième tour n'est plus envoyée au LLM. Les notes réussies que j'ai relevées ont demandé sept tours au plus ; la limite, elle, a servi le 19.12.2026, pendant la coupure d'Internet décrite dans le chapitre {doc}`outils`.
+La limite de douze tours compte les appels au LLM, y compris ceux qui aboutissent à une question, et non les outils. Le code ne traite pas le douzième tour à part. Si le LLM y demande une écriture et que l'étudiant l'accepte, l'événement est bien écrit, mais le LLM n'en reçoit jamais le résultat et ne peut pas le confirmer. C'est pourquoi le bot conseille alors de regarder l'agenda. De même, une réponse donnée à une question du douzième tour n'est plus envoyée au LLM. Les notes réussies que j'ai relevées ont demandé dix tours au plus ; la limite, elle, a servi le 19.12.2026, pendant la coupure d'Internet décrite dans le chapitre {doc}`outils`.
+
+[^depot]: Un dépôt (*repository*) est le dossier d'un projet dont le logiciel Git garde tout l'historique. Celui-ci, qui contient le code de l'agent et mon journal de travail, est privé.
+
+[^journaux]: Il s'agit de la mémoire du LLM. OpenAI, de son côté, conserve en général les échanges jusqu'à 30 jours pour repérer les abus {cite}`openai_donnees`.

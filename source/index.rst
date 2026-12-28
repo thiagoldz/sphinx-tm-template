@@ -18,12 +18,3 @@ Agent IA pour la planification intelligente de l’agenda d’un étudiant
     usage-ia.md
     conclusion.md
     bibliographie.md
-
-
-
-
-Indices and tables
-==================
-
-* :ref:`genindex`
-* :ref:`search`

@@ -28,7 +28,7 @@ Telegram, seule change la façon de parler à l'étudiant.
 
 | Outil             | Ce qu'il fait                                                 | Données utilisées          | Modifie l'agenda ? |
 | ----------------- | ------------------------------------------------------------- | -------------------------- | ------------------ |
-| `resolve_date`    | Trouve la date exacte d'un jour (« le 27 », « le 22 janvier ») ou d'une durée (« dans trois semaines ») | aucune (calcul)            | non                |
+| `resolve_date`    | Trouve la date exacte d'un jour (« le 27 », « le 22 janvier ») ou la date obtenue après une durée (« dans trois semaines ») | aucune (calcul)            | non                |
 | `get_timetable`   | Donne les cours d'un jour                                     | horaire `.ics`             | non                |
 | `list_events`     | Donne les événements entre deux moments                       | Radicale                   | non                |
 | `check_conflicts` | Donne les cours et les événements qui chevauchent un créneau  | horaire `.ics` et Radicale | non                |
@@ -52,8 +52,7 @@ d'agir, en quatre étapes :
    attend. Ces descriptions se trouvent dans le fichier
    `code/agent/descriptions.py` ; le LLM ne voit jamais le code des outils.
 2. Au lieu de répondre par du texte, le LLM peut demander un outil. Il renvoie
-   alors le nom de l'outil et ses arguments au format JSON (une façon standard
-   d'écrire des données sous forme de texte), par exemple
+   alors le nom de l'outil et ses arguments au format JSON[^json], par exemple
    `resolve_date` avec `{"numero": 27}`.
 3. Le code de l'agent lance la fonction Python qui correspond, puis renvoie son
    résultat au LLM, par exemple `{"date": "2026-11-27", "jour": "vendredi"}`.
@@ -65,7 +64,8 @@ d'agir, en quatre étapes :
 
 Le LLM décide donc **quel** outil utiliser et avec quels arguments, mais c'est
 toujours le code qui l'exécute. Les descriptions sont dans un fichier à part
-pour que la future version souveraine de l'agent utilise exactement les mêmes.
+pour que la future version souveraine de l'agent puisse partir des mêmes, quitte à les
+adapter au nouveau modèle.
 
 La clé de l'API, qui identifie mon compte OpenAI et sert à facturer les appels,
 est lue dans la variable d'environnement `OPENAI_API_KEY` : une valeur que le
@@ -80,8 +80,8 @@ Les descriptions des sept outils sont renvoyées au LLM à chaque appel, avec
 toute la conversation (le *prompt* système, la note, les appels d'outils et leurs
 résultats), ce qui alourdit chaque requête. Lors de mes tests du 12.12.2026, une note demandait environ
 6 600 *tokens* (les morceaux de texte que traite un LLM) en entrée et 165 en
-sortie. Au tarif de `gpt-6-luna` relevé le 09.12.2026 (0,10 dollar par million de *tokens* en entrée, 0,50 dollar en sortie), une note a coûté entre 0,0005 et
-0,001 dollar lors de mes tests du 13.12.2026, selon le nombre d'appels au LLM.
+sortie. Au tarif de `gpt-6-luna` relevé le 09.12.2026 (0,10 dollar par million de *tokens* en entrée, 0,50 dollar en sortie) {cite}`openai_tarifs`, une note a coûté entre 0,0005 et
+0,001 dollar[^cout] lors de mes tests du 13.12.2026, selon le nombre d'appels au LLM.
 
 ### Radicale et CalDAV
 
@@ -158,6 +158,9 @@ faire et attend la réponse de l'étudiant, par exemple dans le terminal :
 Toi (o = Oui, n = Non) :
 ```
 
+Ici, les signes `>>>` font partie du message affiché par mon programme ; ils
+n'indiquent pas une ligne à taper.
+
 Sur Telegram, la même question s'affiche avec deux boutons, « Oui » et « Non ».
 
 Pour une modification ou une suppression, le message donne le titre de
@@ -175,7 +178,7 @@ l'étudiant. Les quatre autres outils ne demandent pas d'accord, car ils
 n'écrivent rien dans l'agenda.
 
 Mon premier test depuis le téléphone, le 18.12.2026, montre pourquoi une
-consigne ne suffit pas. Pour la note « lundi 24, maths éval » (la note n° 2 de la
+consigne ne suffit pas. Pour la note « lundi 24, maths éval » (la note n° 2 de la
 situation concrète, présentée plus bas), l'agent m'a fait confirmer deux fois
 la même évaluation. Le *prompt* système demande pourtant au LLM d'appeler
 directement l'outil d'écriture, sans demander la permission, puisque le code
@@ -242,8 +245,10 @@ envoyé avant la question en cours ; dans ce second cas, il me le signale. J'ai
 ajouté cette règle après un test du 19.12.2026. Pendant une coupure d'Internet sur
 le Mac, j'avais appuyé plusieurs fois sur « Oui » et envoyé plusieurs messages.
 Telegram les a gardés, puis les a tous donnés au retour du réseau, et le programme
-les a pris pour des réponses aux questions suivantes. Un ancien « Oui » aurait
-ainsi pu accepter une écriture que je n'avais pas encore vue.
+les a pris pour des réponses aux questions suivantes, jusqu'à ce que la limite de douze
+appels arrête l'agent. Un dernier « oui » est même devenu une nouvelle note, et le LLM en a
+tiré un « Test de maths » que personne n'avait demandé. Rien n'a été écrit, faute d'accord.
+Mais un ancien appui sur « Oui » aurait pu accepter une écriture que je n'avais pas encore vue.
 
 (agenda-en-direct)=
 ### L'agenda en direct dans le navigateur
@@ -251,7 +256,7 @@ ainsi pu accepter une écriture que je n'avais pas encore vue.
 L'agent dit ce qu'il a fait, mais il ne le montre pas : pour vérifier une écriture, il
 fallait ouvrir l'agenda à part. Depuis le 23.12.2026, une page web affiche la semaine
 sous forme de grille, comme Outlook ou l'application Calendrier de macOS, et se met à
-jour toute seule. J'envoie une note depuis mon téléphone, je donne mon accord, et
+jour toute seule (voir la [capture d'écran](#fig-agenda-en-direct)). J'envoie une note depuis mon téléphone, je donne mon accord, et
 l'événement apparaît à l'écran environ deux secondes plus tard. La page sert donc à contrôler le
 travail de l'agent et à le montrer pendant une démonstration.
 
@@ -320,15 +325,19 @@ Quelques règles valent pour tous les outils :
 
 Les exemples viennent de la *situation concrète* que j'ai écrite pour tester
 l'agent : la semaine inventée de Noah, un élève de troisième année au collège,
-du lundi 09.11 au dimanche 15.11.2026. Pendant cette semaine, il tape onze
-notes rapides pour l'agent, numérotées de 1 à 11. Certaines viennent de mon
-propre agenda, recopiées mot pour mot, sauf le jour des notes n° 2 et n° 6 : je l'ai
-faussé exprès, pour voir si l'agent le remarque. Les autres sont inventées pour
-tester d'autres cas (conflit, modification, suppression). J'ai utilisé les notes
-n° 2, n° 5 et n° 10 lors de mes tests du 13.12.2026, puis de nouveau le 21.12.2026.
+du lundi 09.11 au dimanche 15.11.2026. Ses onze notes, leur numéro et la date de leurs
+tests se trouvent dans la section {ref}`onze-notes`. Certaines viennent de mon propre
+agenda ; les autres sont inventées pour tester d'autres cas, comme une modification ou une
+suppression.
 
 Les appels sont reconstitués à partir du code et de mon journal de travail, et
-les uid sont raccourcis (`…`).
+les uid sont raccourcis (`…`). Ils sont écrits comme dans l'interpréteur Python :
+`>>>` précède ce que l'on tape, `...` en début de ligne annonce la suite d'un appel
+trop long, et le résultat vient en dessous. Ce sont donc les appels que fait le code, et non le texte écrit par
+le LLM. Le code y ajoute ce que le LLM ne donne pas : la date de la note et
+`HORAIRE_FICTIF`, le fichier de l'horaire fictif. La fonction `moment` transforme un
+moment écrit par le LLM en une date et une heure que Python comprend.
+
 Les notes sont citées telles que l'étudiant les a tapées, fautes comprises
 (« lanniv » pour « l'anniv », « c a » pour « c'est à ») : on note vite, sans
 se relire, et l'agent doit comprendre quand même.
@@ -370,9 +379,9 @@ décrites dans le chapitre {doc}`choix`.
 **Exemple : note n° 2** (« lundi 24, maths éval », écrite le lundi 09.11 à
 12 h 40).
 
-```text
-resolve_date({"numero": 24})
-→ {"date": "2026-11-24", "jour": "mardi"}
+```python
+>>> resolve_date(24, date(2026, 11, 9))
+{'date': '2026-11-24', 'jour': 'mardi'}
 ```
 
 Le 24.11 est un mardi, pas un lundi : la note se contredit, donc l'agent pose
@@ -405,11 +414,11 @@ s'il n'y a aucun cours ce jour-là.
 
 **Exemple : note n° 2.**
 
-```text
-get_timetable({"date": "2026-11-24"})
-→ [{"debut": "08:15", "fin": "09:50", "cours": "Maths"},
-   {"debut": "10:10", "fin": "10:55", "cours": "Anglais"},
-   {"debut": "13:30", "fin": "15:05", "cours": "Histoire"}]
+```python
+>>> get_timetable(date(2026, 11, 24), HORAIRE_FICTIF)
+[{'debut': '08:15', 'fin': '09:50', 'cours': 'Maths'},
+ {'debut': '10:10', 'fin': '10:55', 'cours': 'Anglais'},
+ {'debut': '13:30', 'fin': '15:05', 'cours': 'Histoire'}]
 ```
 
 Grâce à ce résultat, l'agent sait que le cours de maths du mardi 24 a lieu
@@ -445,12 +454,12 @@ le supprimer.
 **Exemple : note n° 10** (« lanniv est annulé », écrite le dimanche 15.11 à
 11 h).
 
-```text
-list_events({"debut": "2026-11-15T11:00", "fin": "2026-11-29T11:00"})
-→ [{"titre": "Anniversaire de Léo", "debut": "2026-11-15 14:00",
-    "fin": "2026-11-15 18:00", "uid": "…"},
-   {"titre": "Évaluation de maths", "debut": "2026-11-24 08:15",
-    "fin": "2026-11-24 09:50", "uid": "…"}]
+```python
+>>> list_events(moment("2026-11-15T11:00"), moment("2026-11-29T11:00"))
+[{'titre': 'Anniversaire de Léo', 'debut': '2026-11-15 14:00',
+  'fin': '2026-11-15 18:00', 'uid': '…'},
+ {'titre': 'Évaluation de maths', 'debut': '2026-11-24 08:15',
+  'fin': '2026-11-24 09:50', 'uid': '…'}]
 ```
 
 L'agent a choisi seul « Anniversaire de Léo » parmi les deux événements, puis
@@ -491,23 +500,25 @@ un événement qui finit à 9 h 50 ne gêne donc pas un événement qui commen
   donne.
 
 **Exemple : note n° 5** (« le foot de demain c a 19h », écrite le mercredi
-11.11 à 19 h 30). Lors du test du 13.12.2026, l'agent a d'abord deviné une durée d'une
+11.11 à 19 h 30). Lors du test du 13.12.2026, l'agent a d'abord deviné une durée d'une
 heure :
 
-```text
-check_conflicts({"debut": "2026-11-12T19:00", "fin": "2026-11-12T20:00"})
-→ [{"type": "événement", "titre": "Entraînement de foot",
-    "debut": "2026-11-12 18:00", "fin": "2026-11-12 19:30"}]
+```python
+>>> check_conflicts(moment("2026-11-12T19:00"), moment("2026-11-12T20:00"),
+...                 horaire=HORAIRE_FICTIF)
+[{'type': 'événement', 'titre': 'Entraînement de foot',
+  'debut': '2026-11-12 18:00', 'fin': '2026-11-12 19:30'}]
 ```
 
 Le seul conflit est l'entraînement lui-même. L'agent a alors appelé
 `list_events` pour connaître son uid et sa vraie durée, puis il a vérifié de
 nouveau en ignorant l'entraînement. Depuis le 21.12.2026, il n'a plus à s'occuper de la
-fin, que le code calcule (ici, 20 h 30) :
+fin, que le code calcule (ici, 20 h 30) :
 
-```text
-check_conflicts({"debut": "2026-11-12T19:00", "ignorer_uid": "…"})
-→ []
+```python
+>>> check_conflicts(moment("2026-11-12T19:00"), ignorer_uid="…",
+...                 horaire=HORAIRE_FICTIF)
+[]
 ```
 
 ### `create_event`
@@ -533,10 +544,10 @@ check_conflicts({"debut": "2026-11-12T19:00", "ignorer_uid": "…"})
 **Exemple : note n° 2**, après la réponse « ah oui mardi » et l'accord de
 l'étudiant (`o`).
 
-```text
-create_event({"titre": "Évaluation de maths", "debut": "2026-11-24T08:15",
-              "fin": "2026-11-24T09:50"})
-→ {"cree": "Évaluation de maths", "uid": "…"}
+```python
+>>> create_event("Évaluation de maths", moment("2026-11-24T08:15"),
+...              moment("2026-11-24T09:50"))
+{'cree': 'Évaluation de maths', 'uid': '…'}
 ```
 
 ### `update_event`
@@ -564,9 +575,9 @@ début, l'outil garde la même durée et calcule la nouvelle fin.
 
 **Exemple : note n° 5**, après l'accord de l'étudiant (`o`).
 
-```text
-update_event({"uid": "…", "debut": "2026-11-12T19:00"})
-→ {"modifie": "Entraînement de foot", "uid": "…"}
+```python
+>>> update_event("…", debut=moment("2026-11-12T19:00"))
+{'modifie': 'Entraînement de foot', 'uid': '…'}
 ```
 
 ### `delete_event`
@@ -587,9 +598,9 @@ avant de supprimer l'événement : après, il n'existe plus.
 
 **Exemple : note n° 10**, après l'accord de l'étudiant (`o`).
 
-```text
-delete_event({"uid": "…"})
-→ {"supprime": "Anniversaire de Léo", "uid": "…"}
+```python
+>>> delete_event("…")
+{'supprime': 'Anniversaire de Léo', 'uid': '…'}
 ```
 
 ## Installer et lancer l'agent
@@ -619,7 +630,7 @@ tape dans le dossier où l'on veut ranger le dépôt. Elles sont les mêmes sur 
 - Git, un accès au dépôt privé `thiagoldz/tm` sur GitHub et une clé SSH enregistrée
   dans son compte GitHub, que la commande `git clone` ci-dessous utilise.
 - Une clé de l'API d'OpenAI, sur un compte qui a un peu de crédit : une note
-  a coûté au plus un millième de dollar lors de mes tests.
+  a coûté au plus 0,0023 dollar lors de mes tests.
 - Pour écrire à l'agent depuis un téléphone (facultatif) : l'application Telegram
   et un compte Telegram. Sans eux, l'agent fonctionne entièrement dans le
   terminal.
@@ -678,9 +689,8 @@ La clé est rangée dans le trousseau de macOS, et chaque nouveau terminal la li
 
 À l'action 2, `"$(pbpaste)"` colle le contenu du presse-papiers : la clé n'est ni
 tapée, ni affichée, ni écrite dans un fichier du dépôt. `-U` remplace la clé si elle
-est déjà rangée. La saisie cachée de macOS (`-w` sans rien après) ne convient pas :
-elle ne garde que les 128 premiers caractères, alors qu'une clé d'OpenAI en compte
-environ 165. Le 09.12.2026, cette saisie m'a valu une erreur « Incorrect API key ».
+est déjà rangée. La saisie cachée de macOS (`-w` sans rien après) ne convient pas :
+elle coupe la clé[^cle-coupee].
 
 ##### Étape 2, sous Linux et WSL
 
@@ -880,8 +890,8 @@ uv run python code/agent/etat-depart.py
 
 **Attention :** ce script supprime tous les événements de novembre 2026 dans
 « Agenda TM », sans demander d'accord. Il crée ensuite les événements de départ de la
-situation concrète : deux entraînements de foot (mardi 10.11 et jeudi 12.11, de 18 h à
-19 h 30) et l'anniversaire de Léo (dimanche 15.11, de 14 h à 18 h).
+situation concrète : deux entraînements de foot (mardi 10.11 et jeudi 12.11, de 18 h à
+19 h 30) et l'anniversaire de Léo[^leo] (dimanche 15.11, de 14 h à 18 h).
 
 #### Étape 3 : lancer l'agent dans le terminal
 
@@ -892,11 +902,11 @@ uv run python code/agent/agent.py "lanniv est annulé" 2026-11-15T11:00
 ```
 
 Cet exemple est la note n° 10 de la situation concrète, écrite le dimanche 15.11 à
-11 h. Lors de mes tests, l'agent a trouvé l'anniversaire de Léo, créé à l'étape 2, et a
+11 h. Lors de mes tests, l'agent a trouvé l'anniversaire de Léo, créé à l'étape 2, et a
 demandé mon accord pour le supprimer. Taper `o` pour accepter, puis `fin` pour terminer.
 
 Le moment sert de « maintenant » à l'agent : c'est par rapport à lui qu'il interprète
-« demain » ou « le 24 ». Sans moment, l'agent prend le jeudi 12.11.2026 à 9 h 52. Sans
+« demain » ou « le 24 ». Sans moment, l'agent prend le jeudi 12.11.2026 à 9 h 52. Sans
 note ni moment, il traite la note n° 6, écrite à ce moment-là (« commentaires composés
 de français jeudi 27 »).
 
@@ -911,7 +921,7 @@ uv run python code/agent/telegram.py 2026-11-09T12:40
 
 1. Le bot envoie « Agent prêt. Envoie-moi une note. » sur le téléphone.
 2. Lui écrire une note, par exemple « lundi 24, maths éval » (la note n° 2, écrite le
-   lundi 09.11 à 12 h 40), et répondre à ses questions dans la conversation.
+   lundi 09.11 à 12 h 40), et répondre à ses questions dans la conversation.
 3. Terminer avec le bouton « Terminer » ou le message « fin ». On peut ensuite envoyer
    une nouvelle note.
 4. Arrêter le programme avec `Ctrl` et `C` dans le terminal.
@@ -987,8 +997,8 @@ plus :
   événement d'une journée entière.
 - L'agent travaille avec une date fictive (le moment donné en ligne de commande)
   et l'horaire fictif de la semaine du 23 au 27.11.2026.
-- Dans le terminal, il traite une seule note par lancement. Sur Telegram, il les
-  traite l'une après l'autre et ne garde aucun souvenir des notes précédentes. Il
+- Dans le terminal, il traite une seule note par lancement. Sur Telegram, il traite les
+  notes l'une après l'autre et ne garde aucun souvenir des notes précédentes. Il
   faut finir une conversation avant d'envoyer une nouvelle note : sinon, elle est
   prise pour une réponse, ou ignorée si elle précède la question.
 - Sur Telegram, il ne lit que le texte : les photos et les messages vocaux sont
@@ -1000,3 +1010,11 @@ plus :
   {cite}`telegram_bot_api` : une note plus ancienne est perdue pour l'agent. Si
   plusieurs notes attendent, il traite la première et signale les autres comme non
   prises en compte : il faut les renvoyer.
+
+[^json]: JSON est une façon standard d'écrire des données sous forme de texte, avec le nom de chaque donnée suivi de sa valeur.
+
+[^cout]: Mon programme calcule ces prix au tarif normal. OpenAI garde pourtant en mémoire (*cache*) le début des conversations d'au moins 1 024 *tokens* : le relire coûte dix fois moins cher, mais l'y écrire coûte un quart de plus {cite}`openai_cache`. La facture réelle peut donc être un peu différente.
+
+[^cle-coupee]: Le 09.12.2026, cette saisie n'a gardé que les 128 premiers caractères de ma clé, qui en compte environ 165. OpenAI a répondu par l'erreur « Incorrect API key ».
+
+[^leo]: Dans la semaine de Noah, c'est la note n° 9 qui crée cet anniversaire. Le script l'ajoute d'avance pour que la note n° 10, qui le supprime, puisse être testée seule. Pour tester la note n° 9, il faut au contraire l'effacer d'abord.
