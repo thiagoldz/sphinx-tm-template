@@ -60,6 +60,9 @@ puis j'ai essayé le résultat.
 * - Partie
   - Ce que l'IA a fait
   - Ce que j'ai fait
+* - L'introduction
+  - proposé un plan à partir du modèle du professeur, puis rédigé le texte à partir de mes autres chapitres
+  - fourni le contenu par mon projet (la problématique et les paliers viennent de mon cahier des charges) ; relu le texte, fait présenter les paliers, puis fait retirer une répétition avec la section « Progression du TM »
 * - Le problème et la progression du TM
   - rédigé le texte et les tableaux à partir de mon cahier des charges et de mes réponses à ses questions
   - donné les idées, validé chaque partie l'une après l'autre

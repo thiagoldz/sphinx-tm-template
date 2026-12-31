@@ -654,7 +654,8 @@ uv pip install -r code/requirements.txt
 `uv venv` crée un environnement Python propre au projet (le dossier `.venv`).
 La dernière commande y installe les cinq bibliothèques de l'agent, listées avec
 leur version dans `code/requirements.txt` : `openai`, `caldav`, `icalendar`,
-`radicale` et `requests`.
+`radicale` et `requests`. Radicale, le serveur d'agenda, est donc installé ici : il
+n'y a rien d'autre à télécharger. Il se lance à l'étape 3.
 
 #### Étape 2 : donner la clé d'OpenAI à l'agent
 
